@@ -90,7 +90,12 @@ protected:
   float getRelativeHumidity(uint8_t channel) { return getTelemValue(channel, LPP_RELATIVE_HUMIDITY); }
   float getBarometricPressure(uint8_t channel) { return getTelemValue(channel, LPP_BAROMETRIC_PRESSURE); }
   float getAltitude(uint8_t channel) { return getTelemValue(channel, LPP_ALTITUDE); }
+  float getDistance(uint8_t channel) { return getTelemValue(channel, LPP_ANALOG_INPUT); }
   bool  getGPS(uint8_t channel, float& lat, float& lon, float& alt);
+
+  CayenneLPP& getTelemetry() { return telemetry; }
+  int getNumClients() const { return acl.getNumClients(); }
+  virtual void onQueryCustomTelemetry(CayenneLPP& telem) {}
 
   // alerts
   enum AlertPriority { LOW_PRI_ALERT, HIGH_PRI_ALERT };
@@ -143,7 +148,7 @@ private:
   TransportKeyStore key_store;
   RegionMap region_map;
   TransportKey default_scope;
-  uint32_t last_read_time;
+  unsigned long next_read_time;
   int matching_peer_indexes[MAX_SEARCH_RESULTS];
   int num_alert_tasks;
   Trigger* alert_tasks[MAX_CONCURRENT_ALERTS];

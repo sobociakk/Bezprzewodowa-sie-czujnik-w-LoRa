@@ -133,7 +133,11 @@ class MyMesh : public mesh::Mesh, public CommonCLICallbacks {
 
 protected:
   float getAirtimeBudgetFactor() const override {
+  #ifdef FORCE_AIRTIME_FACTOR
+    return FORCE_AIRTIME_FACTOR;   // regulatory duty cycle limit, not user-configurable
+  #else
     return _prefs.airtime_factor;
+  #endif
   }
 
   bool allowPacketForward(const mesh::Packet* packet) override;

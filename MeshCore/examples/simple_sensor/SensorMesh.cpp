@@ -96,13 +96,14 @@ static uint8_t getDataSize(uint8_t type) {
       case LPP_TEMPERATURE:
       case LPP_CONCENTRATION:
       case LPP_BAROMETRIC_PRESSURE:
-      case LPP_RELATIVE_HUMIDITY:
       case LPP_ALTITUDE:
       case LPP_VOLTAGE:
       case LPP_CURRENT:
       case LPP_DIRECTION:
       case LPP_POWER:
         return 2;
+      case LPP_RELATIVE_HUMIDITY:
+        return 1;
     }
     return 1;
 }
@@ -119,8 +120,9 @@ static uint32_t getMultiplier(uint8_t type) {
         return 100;
       case LPP_TEMPERATURE:
       case LPP_BAROMETRIC_PRESSURE:
-      case LPP_RELATIVE_HUMIDITY:
         return 10;
+      case LPP_RELATIVE_HUMIDITY:
+        return 2;
     }
     return 1;
 }
@@ -180,6 +182,7 @@ uint8_t SensorMesh::handleRequest(uint8_t perms, uint32_t sender_timestamp, uint
     telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
     // query other sensors -- target specific
     sensors.querySensors(0xFF & perm_mask, telemetry);  // allow all telemetry permissions for admin or guest
+    onQueryCustomTelemetry(telemetry);
     // TODO: let requester know permissions they have:  telemetry.addPresence(TELEM_CHANNEL_SELF, perms);
 
     uint8_t tlen = telemetry.getSize();
@@ -298,7 +301,11 @@ void SensorMesh::alertIf(bool condition, Trigger& t, AlertPriority pri, const ch
 }
 
 float SensorMesh::getAirtimeBudgetFactor() const {
+#ifdef FORCE_AIRTIME_FACTOR
+  return FORCE_AIRTIME_FACTOR;   // regulatory duty cycle limit, not user-configurable
+#else
   return _prefs.airtime_factor;
+#endif
 }
 
 bool SensorMesh::allowPacketForward(const mesh::Packet* packet) {
@@ -705,7 +712,7 @@ SensorMesh::SensorMesh(mesh::MainBoard& board, mesh::Radio& radio, mesh::Millise
 {
   next_local_advert = next_flood_advert = 0;
   dirty_contacts_expiry = 0;
-  last_read_time = 0;
+  next_read_time = 0;
   num_alert_tasks = 0;
   set_radio_at = revert_radio_at = 0;
 
@@ -745,6 +752,9 @@ void SensorMesh::begin(FILESYSTEM* fs) {
   _fs = fs;
   // load persisted prefs
   _cli.loadPrefs(_fs);
+#ifdef FORCE_ADVERT_NAME
+  StrHelper::strncpy(_prefs.node_name, ADVERT_NAME, sizeof(_prefs.node_name));   // frames are keyed by node name
+#endif
 
   acl.load(_fs, self_id);
   region_map.load(_fs);
@@ -925,16 +935,17 @@ void SensorMesh::loop() {
     MESH_DEBUG_PRINTLN("Radio params restored");
   }
 
-  uint32_t curr = getRTCClock()->getCurrentTime();
-  if (curr >= last_read_time + SENSOR_READ_INTERVAL_SECS) {
+  // millis-based: syncing the RTC backwards must not stop the measurements
+  if (millisHasNowPassed(next_read_time)) {
     telemetry.reset();
     telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
     // query other sensors -- target specific
     sensors.querySensors(0xFF, telemetry);  // allow all telemetry permissions
+    onQueryCustomTelemetry(telemetry);
 
     onSensorDataRead();
 
-    last_read_time = curr;
+    next_read_time = futureMillis(SENSOR_READ_INTERVAL_SECS * 1000UL);
   }
 
   // check the alert send queue
