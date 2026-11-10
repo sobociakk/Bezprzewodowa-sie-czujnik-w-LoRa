@@ -107,6 +107,7 @@
 #define LAZY_CONTACTS_WRITE_DELAY       5000
 
 #define PUBLIC_GROUP_PSK                "izOH6cXN6mrJ5e26oRXNcg=="
+#define SENSORS_PRIVATE_PSK             "Gis8TV5vcIGSo7TF1uf4CQ=="
 
 // these are _pushed_ to client app at any time
 #define PUSH_CODE_ADVERT                0x80
@@ -255,7 +256,11 @@ int MyMesh::getFromOfflineQueue(uint8_t frame[]) {
 }
 
 float MyMesh::getAirtimeBudgetFactor() const {
+#ifdef FORCE_AIRTIME_FACTOR
+  return FORCE_AIRTIME_FACTOR;   // regulatory duty cycle limit, not user-configurable
+#else
   return _prefs.airtime_factor;
+#endif
 }
 
 int MyMesh::getInterferenceThreshold() const {
@@ -971,6 +976,7 @@ void MyMesh::begin(bool has_display) {
   _store->loadContacts(this);
   bootstrapRTCfromContacts();
   addChannel("Public", PUBLIC_GROUP_PSK); // pre-configure Andy's public channel
+  addChannel("Sensors", SENSORS_PRIVATE_PSK); // pre-configure private sensors channel
   _store->loadChannels(this);
 
   radio_driver.setParams(_prefs.freq, _prefs.bw, _prefs.sf, _prefs.cr);

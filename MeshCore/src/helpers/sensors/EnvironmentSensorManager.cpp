@@ -218,9 +218,23 @@ static RAK12500LocationProvider RAK12500_provider;
 // ============================================================
 
 static void scanI2CBus(TwoWire* wire, bool found[128]) {
+#if defined(ESP32)
+  wire->setTimeOut(50);   // a floating bus must not stall the boot
+#endif
   for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+#if defined(NRF52_PLATFORM)
+    // On nRF52 EasyDMA, 0-byte TX does not trigger EVENTS_TXSTARTED.
+    // Use requestFrom(addr, 1) for reliable slave ACK detection:
+    if (wire->requestFrom(addr, (size_t)1) > 0) {
+      wire->read();
+      found[addr] = true;
+    } else {
+      found[addr] = false;
+    }
+#else
     wire->beginTransmission(addr);
     found[addr] = (wire->endTransmission() == 0);
+#endif
   }
 }
 
@@ -280,11 +294,16 @@ static uint8_t init_bme280(TwoWire* wire, uint8_t addr) {
   return 1;
 }
 static void query_bme280(uint8_t ch, uint8_t, CayenneLPP& lpp) {
-  if (BME280.takeForcedMeasurement()) {
-    lpp.addTemperature(ch, BME280.readTemperature());
-    lpp.addRelativeHumidity(ch, BME280.readHumidity());
-    lpp.addBarometricPressure(ch, BME280.readPressure() / 100);
-    lpp.addAltitude(ch, BME280.readAltitude(TELEM_BME280_SEALEVELPRESSURE_HPA));
+  if (!BME280.takeForcedMeasurement()) return;
+  float t = BME280.readTemperature();
+  float h = BME280.readHumidity();
+  float p = BME280.readPressure() / 100.0f;
+  float alt = BME280.readAltitude(TELEM_BME280_SEALEVELPRESSURE_HPA);
+  if (!isnan(t) && !isnan(h) && !isnan(p) && t > -40.0f && t < 85.0f && p > 300.0f && p < 1100.0f) {
+    lpp.addTemperature(ch, t);
+    lpp.addRelativeHumidity(ch, h);
+    lpp.addBarometricPressure(ch, p);
+    lpp.addAltitude(ch, alt);
   }
 }
 #endif
@@ -563,6 +582,7 @@ static const SensorDef SENSOR_TABLE[] = {
 #endif
 #if ENV_INCLUDE_BME280
   { TELEM_BME280_ADDRESS,  "BME280",       init_bme280,   query_bme280   },
+  { 0x77,                  "BME280-0x77",  init_bme280,   query_bme280   },
 #endif
 #if ENV_INCLUDE_BMP280
   { TELEM_BMP280_ADDRESS,  "BMP280",       init_bmp280,   query_bmp280   },
@@ -636,7 +656,7 @@ bool EnvironmentSensorManager::begin() {
   bool detected[128] = {};
   scanI2CBus(TELEM_WIRE, detected);
 
-  // Walk the sensor table and initialize only detected devices.
+  // Walk the sensor table and initialize detected devices.
   _active_sensor_count = 0;
   for (size_t i = 0; i < SENSOR_TABLE_SIZE && _active_sensor_count < MAX_ACTIVE_SENSORS; i++) {
     const SensorDef& def = SENSOR_TABLE[i];
@@ -649,10 +669,16 @@ bool EnvironmentSensorManager::begin() {
       MESH_DEBUG_PRINTLN("%s found at %02X but failed to initialize", def.name, def.address);
       continue;
     }
+    detected[def.address] = false;  // Mark address claimed so another driver (e.g. BMP280) does not attach to same chip
     MESH_DEBUG_PRINTLN("Found %s at address: %02X", def.name, def.address);
+    Serial.printf("[SENSOR-INIT] Found %s at I2C address: 0x%02X\r\n", def.name, def.address);
     for (uint8_t sub = 0; sub < n && _active_sensor_count < MAX_ACTIVE_SENSORS; sub++) {
       _active_sensors[_active_sensor_count++] = { def.query, sub };
     }
+  }
+
+  if (_active_sensor_count == 0) {
+    Serial.println("[SENSOR-INIT] No I2C environment sensors detected on bus (check SDA/SCL wiring and pull-ups).");
   }
 
   return true;
