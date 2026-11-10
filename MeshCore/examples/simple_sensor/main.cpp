@@ -57,7 +57,8 @@ static bool matchCommand(const char* cmd, const char* prefix, const char** args)
   return true;
 }
 
-// Short reset cause for the BOOT frame. PWR means the supply was lost or first connected.
+// Short reset cause for the BOOT frame. PWR means the supply was lost or first connected;
+// on ESP32-S3 the RESET button drives CHIP_PU and is also reported as a power-on reset.
 static const char* resetReasonCode(uint32_t reason) {
 #if defined(ESP32)
   switch (reason) {

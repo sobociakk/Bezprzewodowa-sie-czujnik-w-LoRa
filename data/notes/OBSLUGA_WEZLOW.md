@@ -25,9 +25,9 @@ Numer rośnie o 1 przy każdej ramce danego węzła, niezależnie od typu. Przes
 
 | `RST` | Przyczyna restartu |
 |---|---|
-| `PWR` | włączenie lub zanik zasilania (na nRF52 także spadek napięcia) |
+| `PWR` | włączenie lub zanik zasilania; na nRF52 także spadek napięcia, na ESP32-S3 także przycisk RESET |
 | `BRN` | spadek napięcia (ESP32-S3) |
-| `EXT` | przycisk RESET |
+| `EXT` | przycisk RESET (nRF52) |
 | `SW` | restart programowy, np. `reboot` lub wgranie firmware; na nRF52 także błąd programu |
 | `PANIC`, `LOCKUP` | błąd programu |
 | `WDT` | watchdog |
