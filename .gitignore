@@ -1,4 +1,4 @@
 .pio/
 .vscode/
-.data/notes/
-.__pycache__/
+data/notes/
+__pycache__/
