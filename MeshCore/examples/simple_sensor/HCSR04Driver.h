@@ -13,11 +13,10 @@ class HCSR04Driver {
 private:
   int _trigPin;
   int _echoPin;
-  float _lastDistance;
 
 public:
   HCSR04Driver(int trigPin = -1, int echoPin = -1)
-      : _trigPin(trigPin), _echoPin(echoPin), _lastDistance(-1.0f) {}
+      : _trigPin(trigPin), _echoPin(echoPin) {}
 
   void begin() {
     if (_trigPin >= 0 && _echoPin >= 0) {
@@ -49,8 +48,7 @@ public:
       values[pos] = d;
     }
 
-    _lastDistance = (count > samples / 2) ? values[count / 2] : -1.0f;
-    return _lastDistance;
+    return (count > samples / 2) ? values[count / 2] : -1.0f;
   }
 
   /**
@@ -63,7 +61,6 @@ public:
       return -1.0f;
     }
 
-    pinMode(_trigPin, OUTPUT);
     digitalWrite(_trigPin, LOW);
     delayMicroseconds(4);
 
@@ -74,26 +71,9 @@ public:
 
     // Measure echo pulse duration using hardware cycle-accurate pulseIn
     unsigned long duration = pulseIn(_echoPin, HIGH, timeoutUs);
-    if (duration == 0) {
-      _lastDistance = -1.0f;
-      return -1.0f;
-    }
 
     // Speed of sound: 343 m/s = 0.0343 cm/us -> divided by 2 for round-trip = 0.01715 cm/us
     float dist = (float)duration * 0.01715f;
-    if (dist >= 2.0f && dist <= 450.0f) {
-      _lastDistance = dist;
-      return dist;
-    }
-
-    _lastDistance = -1.0f;
-    return -1.0f;
+    return (dist >= 2.0f && dist <= 450.0f) ? dist : -1.0f;   // a timeout gives 0 and lands here too
   }
-
-  float getLastDistanceCm() const {
-    return _lastDistance;
-  }
-
-  int getTrigPin() const { return _trigPin; }
-  int getEchoPin() const { return _echoPin; }
 };

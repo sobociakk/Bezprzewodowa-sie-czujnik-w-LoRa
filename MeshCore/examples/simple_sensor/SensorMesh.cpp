@@ -102,8 +102,6 @@ static uint8_t getDataSize(uint8_t type) {
       case LPP_DIRECTION:
       case LPP_POWER:
         return 2;
-      case LPP_RELATIVE_HUMIDITY:
-        return 1;
     }
     return 1;
 }
@@ -298,6 +296,16 @@ void SensorMesh::alertIf(bool condition, Trigger& t, AlertPriority pri, const ch
       }
     }
   }
+}
+
+void SensorMesh::readSensorsNow() {
+  telemetry.reset();
+  telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
+  // query other sensors -- target specific
+  sensors.querySensors(0xFF, telemetry);  // allow all telemetry permissions
+  onQueryCustomTelemetry(telemetry);
+
+  onSensorDataRead();
 }
 
 float SensorMesh::getAirtimeBudgetFactor() const {
@@ -937,14 +945,7 @@ void SensorMesh::loop() {
 
   // millis-based: syncing the RTC backwards must not stop the measurements
   if (millisHasNowPassed(next_read_time)) {
-    telemetry.reset();
-    telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
-    // query other sensors -- target specific
-    sensors.querySensors(0xFF, telemetry);  // allow all telemetry permissions
-    onQueryCustomTelemetry(telemetry);
-
-    onSensorDataRead();
-
+    readSensorsNow();
     next_read_time = futureMillis(SENSOR_READ_INTERVAL_SECS * 1000UL);
   }
 

@@ -31,6 +31,18 @@ enum NodeOperatingMode {
 #define TEMP_HYSTERESIS_C         1.0f
 #define LEVEL_HYSTERESIS_PCT      3.0f
 #define LPP_ANALOG_MAX            327.0f    // 2-byte signed value scaled by 100
+#define NO_DATA_CLEAR_MS          60000UL   // a sensor silent this long ends its alarm as a fault
+
+#define BATT_PRESENT_MIN_V        1.0f      // lower readings mean the board cannot measure its cell
+#define BATT_CRITICAL_V           3.4f
+#define BATT_CRITICAL_CLEAR_V     3.5f
+#define BATT_LOW_V                3.6f
+#define BATT_LOW_CLEAR_V          3.7f
+
+// Nodes answering the same channel query reply in separate slots; a status reply lasts up to ~0.7 s.
+#define REPLY_BASE_DELAY_MS       300
+#define REPLY_SLOT_MS             800
+#define REPLY_SLOTS               4
 
 #define CONFIG_FILE               "/sensor_cfg"
 #define CONFIG_MAGIC              0x53434647
@@ -86,32 +98,9 @@ static const char* resetReasonCode(uint32_t reason) {
 
 class MyMesh : public SensorMesh {
 public:
-  mesh::GroupChannel _sensors_channel;
-  NodeOperatingMode  current_mode;
-  float              temp_threshold;
-  float              level_threshold;
-  float              tank_height_cm;
-  uint32_t           stream_interval_secs;
-  uint32_t           eco_heartbeat_secs;
-
-  uint32_t           last_broadcast_time;
-  uint32_t           last_heartbeat_time;
-  uint32_t           last_alert_time;
-  bool               is_alert_active;
-
   MyMesh(mesh::MainBoard& board, mesh::Radio& radio, mesh::MillisecondClock& ms, mesh::RNG& rng, mesh::RTCClock& rtc, mesh::MeshTables& tables)
      : SensorMesh(board, radio, ms, rng, rtc, tables),
-       battery_data(12*24, 5*60),
-       current_mode(MODE_ECO),
-       temp_threshold(29.0f),
-       level_threshold(90.0f),
-       tank_height_cm(100.0f),
-       stream_interval_secs(60),
-       eco_heartbeat_secs(300),
-       last_broadcast_time(0),
-       last_heartbeat_time(0),
-       last_alert_time(0),
-       is_alert_active(false)
+       battery_data(12*24, 5*60)
   {
     // Private Sensors Channel PSK (Name: "Sensors", Secret: 1a2b3c4d5e6f708192a3b4c5d6e7f809)
     static const uint8_t private_sensors_psk[16] = {
@@ -121,7 +110,6 @@ public:
     memset(_sensors_channel.secret, 0, sizeof(_sensors_channel.secret));
     memcpy(_sensors_channel.secret, private_sensors_psk, 16);
     mesh::Utils::sha256(_sensors_channel.hash, sizeof(_sensors_channel.hash), _sensors_channel.secret, 16);
-    strcpy(data_fields, "E=1");
   }
 
   void loadConfig(FILESYSTEM* fs) {
@@ -210,9 +198,10 @@ public:
         data[len] = 0;
         char* text = (char*)&data[5];
 
-        // 1. Ignore if sent by our own node
+        // 1. Ignore if sent by our own node: "<name>: ...", so TT-01 does not also drop TT-010
         const char* my_name = getNodeName();
-        if (strncmp(text, my_name, strlen(my_name)) == 0) {
+        size_t name_len = strlen(my_name);
+        if (strncmp(text, my_name, name_len) == 0 && text[name_len] == ':') {
           return;
         }
 
@@ -222,9 +211,9 @@ public:
         char reply[160] = {0};
         if (parseAndExecuteCommand(text, reply, sizeof(reply), true)) {
           if (reply[0] != 0) {
-            // Small jitter (80 - 320ms) to avoid simultaneous response collision in mesh
-            uint32_t jitter = getRNG() ? getRNG()->nextInt(80, 320) : 100;
-            broadcastToChannel(reply, jitter);
+            uint32_t delay_ms = REPLY_BASE_DELAY_MS + (self_id.pub_key[0] % REPLY_SLOTS) * REPLY_SLOT_MS
+                              + getRNG()->nextInt(0, 200);
+            broadcastToChannel(reply, delay_ms);
           }
         }
       }
@@ -237,7 +226,7 @@ public:
 
     if (strcasecmp(cmd, "help") == 0) {
       if (from_channel) {
-        snprintf(reply, max_reply_len, "Channel: [node1|node2|all] read, status. Settings: Remote Management (admin password), type help there");
+        snprintf(reply, max_reply_len, "Channel: [%s|all] read, status. Settings: Remote Management (admin password), type help there", my_name);
       } else {
         snprintf(reply, max_reply_len, "Cmds: read, status, set mode <eco|stream>, set thresh <temp|level|dist> <n>, set tank <cm>, set int <sec>, set hb <sec>, clear, alert, publish");
       }
@@ -248,8 +237,8 @@ public:
     } else if (!from_channel && strcasecmp(cmd, "help thresh") == 0) {
       snprintf(reply, max_reply_len, "Thresh: set thresh temp <C> | set thresh level <%%> | set thresh dist <cm>. Tank: set tank <cm> (sensor to empty bottom)");
       return true;
-    } else if (strcasecmp(cmd, "read") == 0 || strcasecmp(cmd, "sensor") == 0) {
-      refreshSensors();
+    } else if (strcasecmp(cmd, "read") == 0) {
+      readSensorsNow();
 #if HAS_HCSR04
       if (current_distance >= 0.0f) {
         snprintf(reply, max_reply_len, "Dist: %.1f cm | Level: %.1f%%", current_distance, levelFromDistance(current_distance));
@@ -266,7 +255,7 @@ public:
       }
 #endif
       return true;
-    } else if (strcasecmp(cmd, "status") == 0 || strcasecmp(cmd, "get config") == 0 || strcasecmp(cmd, "config") == 0) {
+    } else if (strcasecmp(cmd, "status") == 0) {
       const char* m_str = (current_mode == MODE_ECO) ? "ECO" : "STREAM";
 #if HAS_HCSR04
       snprintf(reply, max_reply_len, "%s: %s | L_th: %.0f%% (hyst -%.0f%%) | Tank: %.0fcm | Int: %lus/%lus",
@@ -283,12 +272,12 @@ public:
     // Group messages are unsigned, so configuration requires an admin session (Remote Management).
     if (from_channel) return false;
 
-    if (strcasecmp(cmd, "set mode eco") == 0 || strcasecmp(cmd, "mode eco") == 0) {
+    if (strcasecmp(cmd, "set mode eco") == 0) {
       current_mode = MODE_ECO;
       saveConfig();
       snprintf(reply, max_reply_len, "%s mode set to ECO (alert-only + %lus heartbeat)", my_name, (unsigned long)eco_heartbeat_secs);
       return true;
-    } else if (strcasecmp(cmd, "set mode stream") == 0 || strcasecmp(cmd, "mode stream") == 0) {
+    } else if (strcasecmp(cmd, "set mode stream") == 0) {
       current_mode = MODE_STREAM;
       saveConfig();
       snprintf(reply, max_reply_len, "%s mode set to STREAM (broadcast every %lus)", my_name, (unsigned long)stream_interval_secs);
@@ -337,27 +326,28 @@ public:
       }
       return true;
 #endif
-    } else if (matchCommand(cmd, "set interval", &args) || matchCommand(cmd, "set int", &args)) {
+    } else if (matchCommand(cmd, "set int", &args)) {
       stream_interval_secs = constrain(atoi(args), MIN_TX_INTERVAL_SECS, MAX_STREAM_INTERVAL_SECS);
       saveConfig();
       snprintf(reply, max_reply_len, "%s Stream interval set to %lu s (min %d)", my_name, (unsigned long)stream_interval_secs, MIN_TX_INTERVAL_SECS);
       return true;
-    } else if (matchCommand(cmd, "set heartbeat", &args) || matchCommand(cmd, "set hb", &args)) {
+    } else if (matchCommand(cmd, "set hb", &args)) {
       eco_heartbeat_secs = constrain(atoi(args), MIN_TX_INTERVAL_SECS, MAX_HEARTBEAT_SECS);
       saveConfig();
       snprintf(reply, max_reply_len, "%s Heartbeat interval set to %lu s (min %d)", my_name, (unsigned long)eco_heartbeat_secs, MIN_TX_INTERVAL_SECS);
       return true;
-    } else if (strcasecmp(cmd, "clear") == 0 || strcasecmp(cmd, "clear channel") == 0 || strcasecmp(cmd, "reset") == 0) {
+    } else if (strcasecmp(cmd, "clear") == 0) {
       is_alert_active = false;
       alertIf(false, value_alert, HIGH_PRI_ALERT, "");
       alertIf(false, test_alert, HIGH_PRI_ALERT, "");
 #ifdef SENSOR_BATTERY_ALERTS
+      low_batt_active = critical_batt_active = false;
       alertIf(false, low_batt, LOW_PRI_ALERT, "");
       alertIf(false, critical_batt, HIGH_PRI_ALERT, "");
 #endif
       snprintf(reply, max_reply_len, "%s alert states reset", my_name);
       return true;
-    } else if (strcasecmp(cmd, "alert") == 0 || strcasecmp(cmd, "test alert") == 0) {
+    } else if (strcasecmp(cmd, "alert") == 0) {
       char alert_text[64];
       snprintf(alert_text, sizeof(alert_text), "TEST: test alarm from %s", my_name);
       sendFrame("ALARM", "TEST=1");
@@ -366,7 +356,7 @@ public:
       snprintf(reply, max_reply_len, "%s test alert sent", my_name);
       return true;
     } else if (strcasecmp(cmd, "publish") == 0) {
-      refreshSensors();
+      readSensorsNow();
       sendFrame("D", data_fields);
       snprintf(reply, max_reply_len, "%s data broadcasted", my_name);
       return true;
@@ -401,22 +391,18 @@ public:
 
     char* token = cmd_buf;
     const char* my_name = getNodeName();
-    bool is_node1 = (strstr(my_name, "Node1") != NULL || strstr(my_name, "node1") != NULL);
-    bool is_node2 = (strstr(my_name, "Node2") != NULL || strstr(my_name, "node2") != NULL);
 
-    // Check node targeting prefix: "node1 ...", "node2 ...", "all ..."
-    if (strncasecmp(token, "node1", 5) == 0 && (token[5] == ' ' || token[5] == ':' || token[5] == 0)) {
-      if (!is_node1) return false;  // Addressed to node1 only
-      token += 5;
-      if (*token == ':') token++;
-      while (*token == ' ') token++;
-    } else if (strncasecmp(token, "node2", 5) == 0 && (token[5] == ' ' || token[5] == ':' || token[5] == 0)) {
-      if (!is_node2) return false;  // Addressed to node2 only
-      token += 5;
-      if (*token == ':') token++;
-      while (*token == ' ') token++;
-    } else if (strncasecmp(token, "all", 3) == 0 && (token[3] == ' ' || token[3] == ':' || token[3] == 0)) {
-      token += 3;
+    // Optional addressee: "<own name> ...", or "all ...". A command addressed to another node
+    // does not parse as a command here and is ignored.
+    size_t name_len = strlen(my_name);
+    size_t prefix_len = 0;
+    if (name_len > 0 && strncasecmp(token, my_name, name_len) == 0) {
+      prefix_len = name_len;
+    } else if (strncasecmp(token, "all", 3) == 0) {
+      prefix_len = 3;
+    }
+    if (prefix_len > 0 && (token[prefix_len] == ' ' || token[prefix_len] == ':' || token[prefix_len] == 0)) {
+      token += prefix_len;
       if (*token == ':') token++;
       while (*token == ' ') token++;
     }
@@ -439,15 +425,36 @@ public:
   }
 
 protected:
+  mesh::GroupChannel _sensors_channel;
+
+  // settings, persisted in CONFIG_FILE
+  NodeOperatingMode current_mode = MODE_ECO;
+  float    temp_threshold = 29.0f;
+  float    level_threshold = 90.0f;
+  float    tank_height_cm = 100.0f;
+  uint32_t stream_interval_secs = 60;
+  uint32_t eco_heartbeat_secs = 300;
+
+  // periodic frame schedule and alarm state (millis)
+  uint32_t last_broadcast_time = 0;
+  uint32_t last_heartbeat_time = 0;
+  int32_t  stream_offset_ms = 0;
+  int32_t  hb_offset_ms = 0;
+  uint32_t last_alert_time = 0;
+  bool     is_alert_active = false;
+
 #ifdef SENSOR_BATTERY_ALERTS
   Trigger low_batt, critical_batt;
+  bool low_batt_active = false;
+  bool critical_batt_active = false;
 #endif
   Trigger value_alert;
   Trigger test_alert;
   TimeSeriesData  battery_data;
   float current_distance = -1.0f;
   uint32_t frame_seq = 0;
-  char data_fields[48];
+  uint32_t last_valid_reading_ms = 0;
+  char data_fields[48] = "E=1";
   FILESYSTEM* _cfg_fs = NULL;
 
   void saveConfig() {
@@ -481,15 +488,6 @@ protected:
     file.close();
   }
 
-  void refreshSensors() {
-    CayenneLPP& telem = getTelemetry();
-    telem.reset();
-    telem.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
-    sensors.querySensors(0xFF, telem);
-    onQueryCustomTelemetry(telem);
-    onSensorDataRead();
-  }
-
   float levelFromDistance(float dist) const {
     float level = (tank_height_cm - dist) * 100.0f / tank_height_cm;
     return constrain(level, 0.0f, 100.0f);
@@ -514,15 +512,46 @@ protected:
     }
   }
 
+#ifdef SENSOR_BATTERY_ALERTS
+  // Separate on and off thresholds, so a voltage hovering at the limit does not repeat the alert.
+  void updateBatteryAlert(float volts, float on_v, float off_v, bool& active, Trigger& t, AlertPriority pri, const char* text) {
+    if (!active && volts < on_v) {
+      active = true;
+      alertIf(true, t, pri, text);
+    } else if (active && volts > off_v) {
+      active = false;
+      alertIf(false, t, pri, "");
+    }
+  }
+#endif
+
+  // Random offset of up to +/-10% of the period. Two sensors with the same interval would
+  // otherwise keep almost the same phase (clocks differ by tens of ppm) and collide for hours.
+  int32_t randomOffsetMs(uint32_t period) {
+    uint32_t span = period / 10;
+    return (int32_t)getRNG()->nextInt(0, 2 * span + 1) - (int32_t)span;
+  }
+
+  // This runs only after a sensor read (every SENSOR_READ_INTERVAL_SECS), so "last = now"
+  // would round every interval up to the read grid (15 s became 16 s). The schedule advances
+  // by whole periods instead, so the mean interval equals the setting, and each frame is sent
+  // at its nominal time plus a fresh random offset. After a long pause (boot, alarm, interval
+  // change) the schedule restarts from now instead of sending a burst.
+  bool periodicDue(uint32_t now, uint32_t& nominal, int32_t& offset, uint32_t period) {
+    if ((int32_t)(now - nominal) < (int32_t)period + offset) return false;
+    nominal += period;
+    if ((int32_t)(now - nominal) >= (int32_t)period) nominal = now;
+    offset = randomOffsetMs(period);
+    return true;
+  }
+
   void sendPeriodicFrame(const char* hb_fields) {
     uint32_t now = millis();
     if (current_mode == MODE_STREAM) {
-      if (now - last_broadcast_time >= stream_interval_secs * 1000UL) {
-        last_broadcast_time = now;
+      if (periodicDue(now, last_broadcast_time, stream_offset_ms, stream_interval_secs * 1000UL)) {
         sendFrame("D", data_fields);
       }
-    } else if (!is_alert_active && now - last_heartbeat_time >= eco_heartbeat_secs * 1000UL) {
-      last_heartbeat_time = now;
+    } else if (!is_alert_active && periodicDue(now, last_heartbeat_time, hb_offset_ms, eco_heartbeat_secs * 1000UL)) {
       char fields[56];
       snprintf(fields, sizeof(fields), "V=%d %s", FRAME_SCHEMA_VERSION, hb_fields);
       sendFrame("HB", fields);
@@ -533,9 +562,16 @@ protected:
     float batt_voltage = getVoltage(TELEM_CHANNEL_SELF);
     battery_data.recordData(getRTCClock(), batt_voltage);
 
-#ifdef SENSOR_BATTERY_ALERTS   // floating ADC on powerbank-supplied nodes would raise false alerts
-    alertIf(batt_voltage < 3.4f, critical_batt, HIGH_PRI_ALERT, "Battery is critical!");
-    alertIf(batt_voltage < 3.6f, low_batt, LOW_PRI_ALERT, "Battery is low");
+#ifdef SENSOR_NO_BATTERY
+    bool has_battery = false;   // powered over USB without a cell: the BAT reading is the charger output, not a cell voltage
+#else
+    bool has_battery = batt_voltage >= BATT_PRESENT_MIN_V;
+#endif
+#ifdef SENSOR_BATTERY_ALERTS
+    if (has_battery) {
+      updateBatteryAlert(batt_voltage, BATT_CRITICAL_V, BATT_CRITICAL_CLEAR_V, critical_batt_active, critical_batt, HIGH_PRI_ALERT, "Battery is critical!");
+      updateBatteryAlert(batt_voltage, BATT_LOW_V, BATT_LOW_CLEAR_V, low_batt_active, low_batt, LOW_PRI_ALERT, "Battery is low");
+    }
 #endif
 
     char hb_fields[sizeof(data_fields)] = "E=1";
@@ -546,7 +582,8 @@ protected:
 
 #if HAS_HCSR04
     float dist = current_distance;
-    if (dist >= 0.0f) {   // a missing echo is a sensor fault: it neither raises nor clears an alarm
+    bool have_reading = dist >= 0.0f;   // a missing echo is a sensor fault: it does not raise or end an alarm at once
+    if (have_reading) {
       float level = levelFromDistance(dist);
       Serial.printf("[SENSOR-DIST] Distance: %.1f cm, Level: %.1f %%\r\n", dist, level);
 
@@ -561,7 +598,8 @@ protected:
     float temp = getTemperature(TELEM_CHANNEL_SELF + 1);
     float humidity = getRelativeHumidity(TELEM_CHANNEL_SELF + 1);
     float pressure = getBarometricPressure(TELEM_CHANNEL_SELF + 1);
-    if (pressure > 0.0f) {
+    bool have_reading = pressure > 0.0f;
+    if (have_reading) {
       Serial.printf("[SENSOR-ENV] Temp: %.2f C, Hum: %.2f %%, Press: %.2f hPa\r\n", temp, humidity, pressure);
 
       snprintf(data_fields, sizeof(data_fields), "T=%.1f H=%.1f P=%.1f", temp, humidity, pressure);
@@ -572,6 +610,19 @@ protected:
       updateAlarm(temp > temp_threshold, temp < temp_threshold - TEMP_HYSTERESIS_C, alarm_fields, ok_fields, alert_text);
     }
 #endif
+
+    if (have_reading) {
+      last_valid_reading_ms = millis();
+    } else if (is_alert_active && millis() - last_valid_reading_ms >= NO_DATA_CLEAR_MS) {
+      updateAlarm(false, true, "", "E=1", "");   // end the alarm as a sensor fault
+    }
+
+    if (has_battery) {
+      char batt_field[12];
+      snprintf(batt_field, sizeof(batt_field), " B=%.2f", batt_voltage);
+      strncat(data_fields, batt_field, sizeof(data_fields) - strlen(data_fields) - 1);
+      strncat(hb_fields, batt_field, sizeof(hb_fields) - strlen(hb_fields) - 1);
+    }
 
     sendPeriodicFrame(hb_fields);
   }
