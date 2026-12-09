@@ -34,7 +34,7 @@
 #define PERM_RECV_ALERTS_HI    (1 << 7)   // high priority alerts
 
 #ifndef FIRMWARE_BUILD_DATE
-  #define FIRMWARE_BUILD_DATE   "14 Aug 2026"
+  #define FIRMWARE_BUILD_DATE   __DATE__ " " __TIME__   // real compile time, so `ver` tells builds apart
 #endif
 
 #ifndef FIRMWARE_VERSION
@@ -52,6 +52,11 @@ public:
   void begin(FILESYSTEM* fs);
   void loop();
   void handleCommand(uint32_t sender_timestamp, char* command, char* reply);
+
+  // Power saving: true while nothing is queued for sending, retried or about to be saved.
+  bool hasPendingWork() const;
+  // Time left to the next scheduled sensor read [ms], 0 if it is due now.
+  uint32_t msUntilNextRead() const;
 
   // CommonCLI callbacks
   const char* getFirmwareVer() override { return FIRMWARE_VERSION; }

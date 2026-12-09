@@ -40,6 +40,8 @@ PROTOCOL_VERSION = 0x03
 RESP_NO_MORE_MESSAGES = 0x0A
 RESP_CONTACT_MSG_V3 = 0x10
 RESP_CHANNEL_MSG_V3 = 0x11
+RESP_CONTACT_MSG_OLD = 0x07  # pre-v3 layout, sent when another client (the phone) set an older protocol
+RESP_CHANNEL_MSG_OLD = 0x08
 PUSH_MSG_WAITING = 0x83
 PUSH_LOG_RX_DATA = 0x88  # every received raw packet: SNR*4 (int8), RSSI (int8), packet bytes
 
@@ -342,6 +344,10 @@ def run_session(args, logger, deadline):
         while deadline is None or time.monotonic() < deadline:
             for frame in reader.feed(link.recv()):
                 code = frame[0]
+                if code in (RESP_CONTACT_MSG_OLD, RESP_CHANNEL_MSG_OLD):
+                    # no SNR and reserved bytes in the old layout: pad to v3 (SNR reads as 0)
+                    frame = bytes([code + 9, 0, 0, 0]) + frame[1:]
+                    code = frame[0]
                 if code == PUSH_MSG_WAITING:
                     link.send(sync)
                 elif code == RESP_CHANNEL_MSG_V3:

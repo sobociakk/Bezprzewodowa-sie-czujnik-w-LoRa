@@ -38,6 +38,8 @@ enum NodeOperatingMode {
 #define BATT_CRITICAL_CLEAR_V     3.5f
 #define BATT_LOW_V                3.6f
 #define BATT_LOW_CLEAR_V          3.7f
+#define BATT_CONFIRM_READS        3         // readings in a row past a threshold before the alert changes;
+                                            // one disturbed ADC reading (e.g. USB unplugged) raised a false alert
 
 // Nodes answering the same channel query reply in separate slots; a status reply lasts up to ~0.7 s.
 #define REPLY_BASE_DELAY_MS       300
@@ -111,6 +113,8 @@ public:
     memcpy(_sensors_channel.secret, private_sensors_psk, 16);
     mesh::Utils::sha256(_sensors_channel.hash, sizeof(_sensors_channel.hash), _sensors_channel.secret, 16);
   }
+
+  bool isEcoMode() const { return current_mode == MODE_ECO; }
 
   void loadConfig(FILESYSTEM* fs) {
     _cfg_fs = fs;
@@ -342,6 +346,7 @@ public:
       alertIf(false, test_alert, HIGH_PRI_ALERT, "");
 #ifdef SENSOR_BATTERY_ALERTS
       low_batt_active = critical_batt_active = false;
+      low_batt_count = critical_batt_count = 0;
       alertIf(false, low_batt, LOW_PRI_ALERT, "");
       alertIf(false, critical_batt, HIGH_PRI_ALERT, "");
 #endif
@@ -447,6 +452,7 @@ protected:
   Trigger low_batt, critical_batt;
   bool low_batt_active = false;
   bool critical_batt_active = false;
+  uint8_t low_batt_count = 0, critical_batt_count = 0;   // readings in a row past the threshold
 #endif
   Trigger value_alert;
   Trigger test_alert;
@@ -514,14 +520,13 @@ protected:
 
 #ifdef SENSOR_BATTERY_ALERTS
   // Separate on and off thresholds, so a voltage hovering at the limit does not repeat the alert.
-  void updateBatteryAlert(float volts, float on_v, float off_v, bool& active, Trigger& t, AlertPriority pri, const char* text) {
-    if (!active && volts < on_v) {
-      active = true;
-      alertIf(true, t, pri, text);
-    } else if (active && volts > off_v) {
-      active = false;
-      alertIf(false, t, pri, "");
-    }
+  void updateBatteryAlert(float volts, float on_v, float off_v, bool& active, uint8_t& count, Trigger& t, AlertPriority pri, const char* text) {
+    bool past = active ? (volts > off_v) : (volts < on_v);
+    count = past ? count + 1 : 0;
+    if (count < BATT_CONFIRM_READS) return;
+    count = 0;
+    active = !active;
+    alertIf(active, t, pri, active ? text : "");
   }
 #endif
 
@@ -569,8 +574,8 @@ protected:
 #endif
 #ifdef SENSOR_BATTERY_ALERTS
     if (has_battery) {
-      updateBatteryAlert(batt_voltage, BATT_CRITICAL_V, BATT_CRITICAL_CLEAR_V, critical_batt_active, critical_batt, HIGH_PRI_ALERT, "Battery is critical!");
-      updateBatteryAlert(batt_voltage, BATT_LOW_V, BATT_LOW_CLEAR_V, low_batt_active, low_batt, LOW_PRI_ALERT, "Battery is low");
+      updateBatteryAlert(batt_voltage, BATT_CRITICAL_V, BATT_CRITICAL_CLEAR_V, critical_batt_active, critical_batt_count, critical_batt, HIGH_PRI_ALERT, "Battery is critical!");
+      updateBatteryAlert(batt_voltage, BATT_LOW_V, BATT_LOW_CLEAR_V, low_batt_active, low_batt_count, low_batt, LOW_PRI_ALERT, "Battery is low");
     }
 #endif
 
@@ -648,6 +653,19 @@ void halt() {
 }
 
 static char command[160];
+
+#ifdef ESP32
+#define ECO_FIRST_SLEEP_MS  120000UL   // stay awake after boot, for setup over USB
+#define ECO_MIN_SLEEP_MS    5          // shorter waits are not worth entering light sleep
+
+static bool usbHostPresent() {
+#if ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
+  return HWCDC::isPlugged();   // USB start-of-frame seen in the last few ms
+#else
+  return false;
+#endif
+}
+#endif
 
 void setup() {
   Serial.begin(115200);
@@ -772,5 +790,32 @@ void loop() {
   rtc_clock.tick();
 #ifdef HAS_EXTERNAL_WATCHDOG
   external_watchdog.loop();
+#endif
+#ifdef ESP32
+  // ECO: light sleep between events. The radio stays in RX and wakes the CPU on a packet (DIO1),
+  // the timer wakes it for the next sensor read, so commands and alarms work as before.
+  // Not in the first minutes after boot (setup over USB) nor while a USB host is attached
+  // (light sleep would drop the console).
+  if (the_mesh.isEcoMode() && millis() > ECO_FIRST_SLEEP_MS && !usbHostPresent() && !the_mesh.hasPendingWork()) {
+    uint32_t ms = the_mesh.msUntilNextRead();
+    if (ms > ECO_MIN_SLEEP_MS) {
+      board.lightSleepMs(ms);
+      return;
+    }
+  }
+  // Without a yield the loop spins at full clock: measured 57 mA between frames on LT-01,
+  // against ~37 mA while the CPU idles in delay(). The radio flags packets by interrupt,
+  // so a 1 ms pause per pass loses nothing.
+  delay(1);
+#elif defined(NRF52_PLATFORM)
+  // nRF52: loop() is otherwise called back to back and the CPU never idles (measured 13.8 mA
+  // at 5 V on TT-01 in both modes). In ECO wait for any interrupt (radio DIO1, RTOS tick, USB),
+  // as simple_repeater does with powersaving on; the USB console keeps working because TinyUSB
+  // runs in its own task. In STREAM yield to the idle task, which also sleeps the CPU.
+  if (the_mesh.isEcoMode() && !the_mesh.hasPendingWork()) {
+    board.sleep(0);
+    return;
+  }
+  delay(1);
 #endif
 }

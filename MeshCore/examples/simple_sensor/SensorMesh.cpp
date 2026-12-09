@@ -253,13 +253,19 @@ void SensorMesh::sendAlert(const ClientInfo* c, Trigger* t) {
   data[4] = (TXT_TYPE_PLAIN << 2) | t->attempt;  // attempt and flags
   memcpy(&data[5], t->text, text_len);
 
+  // The last of the four attempts goes by flood, as the companion app does after failed retries.
+  // If the learned route died (repeater switched off or moved), every direct attempt is lost;
+  // a flood finds any route that works, and the recipient answers with the new path
+  // (onPeerPathRecv), so later messages go direct again. A low priority alert makes one attempt only.
+  bool flood_retry = (t->attempt == 3) && (t->pri != LOW_PRI_ALERT);
+
   // calc expected ACK reply
   mesh::Utils::sha256((uint8_t *)&t->expected_acks[t->attempt], 4, data, 5 + text_len, self_id.pub_key, PUB_KEY_SIZE);
   t->attempt++;
 
   auto pkt = createDatagram(PAYLOAD_TYPE_TXT_MSG, c->id, c->shared_secret, data, 5 + text_len);
   if (pkt) {
-    if (c->out_path_len != OUT_PATH_UNKNOWN) {  // we have an out_path, so send DIRECT
+    if (c->out_path_len != OUT_PATH_UNKNOWN && !flood_retry) {  // we have an out_path, so send DIRECT
       sendDirect(pkt, c->out_path, c->out_path_len);
     } else {
       unsigned long delay_millis = 0;
@@ -912,6 +918,16 @@ bool  SensorMesh::getGPS(uint8_t channel, float& lat, float& lon, float& alt) {
   }
   // REVISIT: custom GPS channels??
   return false;
+}
+
+bool SensorMesh::hasPendingWork() const {
+  return _mgr->getOutboundTotal() > 0 || num_alert_tasks > 0 || dirty_contacts_expiry
+      || set_radio_at || revert_radio_at;
+}
+
+uint32_t SensorMesh::msUntilNextRead() const {
+  long left = (long)(next_read_time - _ms->getMillis());
+  return left > 0 ? (uint32_t)left : 0;
 }
 
 void SensorMesh::loop() {

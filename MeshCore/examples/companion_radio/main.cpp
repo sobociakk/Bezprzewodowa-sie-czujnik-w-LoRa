@@ -271,4 +271,10 @@ void loop() {
     last_wifi_reconnect_attempt = millis();
   }
 #endif
+#ifdef ESP32
+  // Without a yield the loop spins at full clock (measured 57-61 mA on the ESP32-S3 sensor and
+  // repeater, ~20 mA of it for nothing). Radio, BLE and USB all work by interrupt, so a 1 ms
+  // pause per pass loses nothing.
+  delay(1);
+#endif
 }

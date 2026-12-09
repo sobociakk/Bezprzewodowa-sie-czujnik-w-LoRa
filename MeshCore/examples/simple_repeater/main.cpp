@@ -201,7 +201,14 @@ void loop() {
 #else
     if (the_mesh.millisHasNowPassed(POWERSAVING_FIRSTSLEEP_SECS * 1000)) { // To check if it is time to sleep
       board.sleep(30); // Sleep. Wake up after a while or when receiving a LoRa packet
+      return;
     }
 #endif
   }
+#ifdef ESP32
+  // Not sleeping (power saving off, or a packet waits for its retransmit delay): without a
+  // yield the loop spins at full clock, measured 59-61 mA on RP-01. The radio flags packets
+  // by interrupt, so a 1 ms pause per pass loses nothing.
+  delay(1);
+#endif
 }
