@@ -1,0 +1,80 @@
+[platformio]
+default_envs = node4_s3_GW-01, node3_s3_RP-01, node2_s3_LT-01, node1_nrf52_TT-01
+
+; ==============================================================================
+; NODE 4: GATEWAY
+; ==============================================================================
+[env:node4_s3_GW-01]
+extends = Xiao_S3_WIO
+build_flags =
+  ${Xiao_S3_WIO.build_flags}
+  -D MAX_CONTACTS=100
+  -D MAX_GROUP_CHANNELS=8
+  -D BLE_PIN_CODE=<6-digit-pin>
+  -D ENABLE_USB_INTERFACE
+  -D ADVERT_NAME='"GW-01"'
+  -D PIN_VBAT_READ=D0
+  -D FORCE_ADVERT_NAME
+  -D FORCE_AIRTIME_FACTOR=9.0f
+build_src_filter = ${Xiao_S3_WIO.build_src_filter}
+  +<helpers/esp32/*.cpp>
+  +<../examples/companion_radio/*.cpp>
+lib_deps =
+  ${Xiao_S3_WIO.lib_deps}
+  densaugeo/base64 @ ~1.4.0
+
+; ==============================================================================
+; NODE 3: REPEATER
+; ==============================================================================
+[env:node3_s3_RP-01]
+extends = Xiao_S3_WIO
+build_flags =
+  ${Xiao_S3_WIO.build_flags}
+  -D ADVERT_NAME='"RP-01"'
+  -D PIN_VBAT_READ=D0   ; 2 x 220 kOhm divider + 100 nF on D0;
+  -D FORCE_ADVERT_NAME
+  -D FORCE_AIRTIME_FACTOR=9.0f
+  -D ADVERT_LAT=0.0
+  -D ADVERT_LON=0.0
+  -D ADMIN_PASSWORD='"<admin-password>"'
+  -D DISABLE_WIFI_OTA
+  -D MAX_NEIGHBOURS=50
+build_src_filter = ${Xiao_S3_WIO.build_src_filter}
+  +<../examples/simple_repeater/*.cpp>
+
+; ==============================================================================
+; NODE 2: SENSOR HC-SR04
+; ==============================================================================
+[env:node2_s3_LT-01]
+extends = Xiao_S3_WIO
+build_flags =
+  ${Xiao_S3_WIO.build_flags}
+  -D ADVERT_NAME='"LT-01"'
+  -D FORCE_ADVERT_NAME
+  -D FORCE_AIRTIME_FACTOR=9.0f
+  -D ADMIN_PASSWORD='"<admin-password>"'
+  -D DISABLE_WIFI_OTA
+  -D PIN_HCSR04_TRIG=D1
+  -D PIN_HCSR04_ECHO=D2
+  -D SENSOR_READ_INTERVAL_SECS=2
+  -D SENSOR_BATTERY_ALERTS
+  -D PIN_VBAT_READ=D0   ; 2 x 220 kOhm divider + 100 nF on D0;
+build_src_filter = ${Xiao_S3_WIO.build_src_filter}
+  +<../examples/simple_sensor/*.cpp>
+
+; ==============================================================================
+; NODE 1: SENSOR BME280
+; ==============================================================================
+[env:node1_nrf52_TT-01]
+extends = Xiao_nrf52
+build_flags =
+  ${Xiao_nrf52.build_flags}
+  -D ADVERT_NAME='"TT-01"'
+  -D FORCE_ADVERT_NAME
+  -D FORCE_AIRTIME_FACTOR=9.0f
+  -D ADMIN_PASSWORD='"<admin-password>"'
+  -D SENSOR_READ_INTERVAL_SECS=2
+  -D SENSOR_NO_BATTERY   ; powered from a powerbank over USB (damaged BAT+ pad): no cell voltage, no battery alerts
+;  -D SENSOR_BATTERY_ALERTS   ; with a module that has a working BAT+ pad: uncomment this and remove SENSOR_NO_BATTERY
+build_src_filter = ${Xiao_nrf52.build_src_filter}
+  +<../examples/simple_sensor/*.cpp>
