@@ -1,0 +1,5 @@
+Node      Boots  Received  Expected  Lost    PDR      Mean SNR  Hops
+LT-01         1        81        81     0  100.00%     11.86  {0: 81}
+TT-01         1        82        82     0  100.00%     11.79  {0: 82}
+Frames lost after the last received one in a session are not counted.
+Direct and repeated copies per frame: python scripts/analyze.py data/logs/s1_ref.csv

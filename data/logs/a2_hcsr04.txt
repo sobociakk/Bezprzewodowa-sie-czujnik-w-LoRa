@@ -1,0 +1,34 @@
+== 23:14:39 A2 podloga, tasma 184.5 cm
+23:14:43 [LT-01] Dist: 184.7 cm | Level: 0.0%
+23:14:49 [LT-01] Dist: 184.3 cm | Level: 0.0%
+23:14:57 [LT-01] Dist: 185.3 cm | Level: 0.0%
+23:15:04 [LT-01] Dist: 184.7 cm | Level: 0.0%
+23:15:11 [LT-01] Dist: 184.4 cm | Level: 0.0%
+== TT-01
+== 23:17:12 A2 100 cm
+23:17:15 [LT-01] Dist: 98.6 cm | Level: 1.4%
+23:17:26 [LT-01] Dist: 98.6 cm | Level: 1.4%
+23:17:32 [LT-01] Dist: 98.5 cm | Level: 1.5%
+23:17:43 [LT-01] Dist: 98.6 cm | Level: 1.4%
+23:17:49 [LT-01] Dist: 98.6 cm | Level: 1.4%
+== TT-01
+23:18:00 [TT-01] T: 19.9C | H: 40.0% | P: 1002.4hPa
+== 23:19:55 A2 50 cm
+23:19:59 [LT-01] Dist: 49.8 cm | Level: 50.2%
+23:20:10 [LT-01] Dist: 48.4 cm | Level: 51.6%
+23:20:16 [LT-01] Dist: 48.4 cm | Level: 51.6%
+23:20:28 [LT-01] Dist: 48.4 cm | Level: 51.6%
+23:20:42 [LT-01] Dist: 48.4 cm | Level: 51.6%
+== 23:22:11 A2 30 cm
+23:22:15 [LT-01] Dist: 29.0 cm | Level: 71.0%
+23:22:27 [LT-01] Dist: 29.6 cm | Level: 70.4%
+23:22:33 [LT-01] Dist: 28.7 cm | Level: 71.3%
+23:22:43 [LT-01] Dist: 28.7 cm | Level: 71.3%
+23:22:50 [LT-01] Dist: 28.7 cm | Level: 71.3%
+== podsumowanie (taśma ±0,5 cm; czujnik pionowo w dół, przeszkoda pozioma; T=19,9 C z TT-01)
+taśma 184,5 (podłoga): śr. 184,7, sd 0,4, błąd +0,2
+taśma 100: śr. 98,6, sd 0,04, błąd -1,4
+taśma 50: 48,4 (4 stabilne; 1. odczyt 49,8 przy układaniu przeszkody), błąd -1,6
+taśma 30: śr. 28,9 (stabilne 28,7), błąd -1,1..-1,3
+dopasowanie y = 1,0095 x - 1,84 (4 punkty); bez podłogi y = 0,9965 x - 1,15
+wniosek: powtarzalność <= 0,4 cm; błąd skali < 1%; stałe przesunięcie ok. -1,3 cm dla przeszkody (prawdopodobnie punkt odniesienia taśmy), dla podłogi +0,2

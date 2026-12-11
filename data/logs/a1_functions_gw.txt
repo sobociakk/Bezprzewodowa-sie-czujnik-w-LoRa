@@ -1,0 +1,57 @@
+== 20:11:42 LT-01 clock sync + status
+20:11:43 zalogowano do LT-01 jako admin
+20:11:43 -> LT-01: clock sync
+20:11:45 [LT-01] OK - clock set: 19:11 - 9/12/2026 UTC
+20:11:49 -> LT-01: clock
+20:11:51 [LT-01] 19:11 - 9/12/2026 UTC
+20:11:55 -> LT-01: status
+20:11:58 [LT-01] LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+== 20:12:07 TT-01 clock + status
+20:12:08 zalogowano do TT-01 jako admin
+20:12:08 -> TT-01: clock
+20:12:10 [TT-01] 19:12 - 9/12/2026 UTC
+20:12:17 -> TT-01: status
+== 20:12:26 LT-01 alarm testowy
+20:12:28 zalogowano do LT-01 jako admin
+20:12:28 -> LT-01: alert
+20:12:29 [kanał] LT-01: ALARM#20 TEST=1
+20:12:29 [LT-01] TEST: test alarm from LT-01
+20:12:37 [LT-01] TEST: test alarm from LT-01
+== 20:13:03 kanal: LT-01 read
+20:13:04 -> kanał Sensors: LT-01 read (OK)
+20:13:06 [kanał] LT-01: Dist: 183.9 cm | Level: 0.0%
+== 20:14:09 kanal: TT-01 read
+20:14:09 -> kanał Sensors: TT-01 read (OK)
+20:14:11 [kanał] TT-01: T: 21.5C | H: 36.0% | P: 1003.4hPa
+== 20:15:15 kanal: all status
+20:15:15 -> kanał Sensors: all status (OK)
+20:15:17 [kanał] LT-01: LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+20:15:18 [kanał] TT-01: TT-01: STREAM | T_th: 29.0C (hyst -1C) | Int: 15s/300s
+== 20:16:20 kanal: set int 20 (ochrona)
+20:16:21 -> kanał Sensors: set int 20 (OK)
+== 20:17:34 TT-01 status (po set int 20 na kanale)
+20:17:36 zalogowano do TT-01 jako admin
+20:17:36 -> TT-01: status
+== 20:17:40 LT-01 set int 30
+20:17:42 zalogowano do LT-01 jako admin
+20:17:42 -> LT-01: set int 30
+20:17:44 [LT-01] LT-01 Stream interval set to 30 s (min 15)
+20:18:04 [kanał] LT-01: D#42 D=183.6 L=0.0 B=4.06
+20:18:34 [kanał] LT-01: D#43 D=183.6 L=0.0 B=4.05
+20:19:01 [kanał] LT-01: D#44 D=183.5 L=0.0 B=4.06
+== 20:19:29 LT-01 set int 15
+20:19:31 zalogowano do LT-01 jako admin
+20:19:31 -> LT-01: set int 15
+20:19:34 [kanał] LT-01: D#45 D=184.0 L=0.0 B=4.05
+20:19:37 -> LT-01: status
+20:19:39 [LT-01] LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 30s/60s
+== 20:19:54 LT-01 set int 15 (powtorka)
+20:19:56 zalogowano do LT-01 jako admin
+20:19:56 -> LT-01: set int 15
+20:19:57 [LT-01] LT-01 Stream interval set to 15 s (min 15)
+20:20:05 -> LT-01: status
+20:20:08 [LT-01] LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+== 20:20:39 TT-01 status (powtorka)
+20:20:41 zalogowano do TT-01 jako admin
+20:20:41 -> TT-01: status
+20:20:43 [TT-01] TT-01: STREAM | T_th: 29.0C (hyst -1C) | Int: 15s/300s

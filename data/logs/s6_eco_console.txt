@@ -1,0 +1,63 @@
+Logging to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s8_eco.csv, packet copies to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s8_eco_rx.csv. Press Ctrl+C to stop.
+[OK ] LT-01 HB#95 hops=0 snr=11.25 rssi=-32 {'V': '1', 'D': '92.7', 'L': '7.3', 'B': '4.05'}
+[OK ] TT-01 HB#486 hops=0 snr=12.25 rssi=-25 {'V': '1', 'T': '21.5', 'H': '35.0'}
+[OK ] LT-01 HB#96 hops=0 snr=12.00 rssi=-26 {'V': '1', 'D': '84.2', 'L': '15.8', 'B': '4.05'}
+[OK ] TT-01 HB#487 hops=0 snr=12.50 rssi=-31 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#97 hops=0 snr=12.00 rssi=-28 {'V': '1', 'D': '84.4', 'L': '15.6', 'B': '4.05'}
+[OK ] TT-01 HB#488 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#98 hops=0 snr=12.50 rssi=-25 {'V': '1', 'D': '87.0', 'L': '13.0', 'B': '4.05'}
+[OK ] TT-01 HB#489 hops=0 snr=11.00 rssi=-24 {'V': '1', 'T': '21.3', 'H': '35.5'}
+[OK ] LT-01 HB#99 hops=0 snr=11.25 rssi=-36 {'V': '1', 'D': '121.1', 'L': '0.0', 'B': '4.06'}
+[OK ] TT-01 HB#490 hops=0 snr=11.75 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#100 hops=0 snr=11.50 rssi=-27 {'V': '1', 'D': '59.0', 'L': '41.0', 'B': '4.05'}
+[OK ] TT-01 HB#491 hops=0 snr=11.75 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 92% (threshold 70%)
+[OK ] LT-01 ALARM#101 hops=0 snr=13.50 rssi=-22 {'L': '92.0', 'D': '8.0', 'TH': '70'}
+[OK ] TT-01 HB#492 hops=0 snr=12.25 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] TT-01 HB#493 hops=0 snr=11.50 rssi=-24 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] TT-01 HB#494 hops=0 snr=11.25 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] TT-01 HB#495 hops=0 snr=12.75 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] TT-01 HB#496 hops=0 snr=12.00 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 ALARM#102 hops=0 snr=12.00 rssi=-23 {'L': '90.6', 'D': '9.4', 'TH': '70'}
+[OK ] TT-01 HB#497 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 OK#103 hops=0 snr=13.00 rssi=-25 {'L': '50.0'}
+[OK ] LT-01 HB#104 hops=0 snr=12.25 rssi=-26 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#498 hops=0 snr=11.50 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#105 hops=0 snr=12.50 rssi=-25 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#499 hops=0 snr=11.75 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#106 hops=0 snr=12.25 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#500 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#107 hops=0 snr=12.00 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#501 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#108 hops=0 snr=11.25 rssi=-24 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#502 hops=0 snr=11.50 rssi=-23 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#109 hops=0 snr=12.00 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#503 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#110 hops=0 snr=12.00 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#504 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#111 hops=0 snr=11.75 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#505 hops=0 snr=11.00 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#112 hops=0 snr=12.25 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#506 hops=0 snr=11.50 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 90% (threshold 70%)
+[OK ] LT-01 ALARM#113 hops=0 snr=12.25 rssi=-27 {'L': '90.3', 'D': '9.7', 'TH': '70'}
+[OK ] LT-01 OK#114 hops=0 snr=11.75 rssi=-33 {'L': '50.0'}
+[OK ] LT-01 HB#115 hops=0 snr=12.00 rssi=-23 {'V': '1', 'D': '50.3', 'L': '49.7', 'B': '4.05'}
+[OK ] TT-01 HB#507 hops=0 snr=11.25 rssi=-24 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#116 hops=0 snr=12.25 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#508 hops=0 snr=12.00 rssi=-22 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#117 hops=0 snr=12.75 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#509 hops=0 snr=12.75 rssi=-22 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#118 hops=0 snr=12.25 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#510 hops=0 snr=12.75 rssi=-22 {'V': '1', 'T': '21.4', 'H': '36.0'}
+[OK ] LT-01 HB#119 hops=0 snr=12.50 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#511 hops=0 snr=12.75 rssi=-22 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#120 hops=0 snr=12.00 rssi=-22 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#512 hops=0 snr=12.50 rssi=-25 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#121 hops=0 snr=11.75 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#513 hops=0 snr=12.50 rssi=-23 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#122 hops=0 snr=12.00 rssi=-23 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.05'}
+[OK ] TT-01 HB#514 hops=0 snr=11.50 rssi=-26 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#123 hops=0 snr=12.00 rssi=-25 {'V': '1', 'D': '50.0', 'L': '50.0', 'B': '4.06'}
+[OK ] TT-01 HB#515 hops=0 snr=11.50 rssi=-26 {'V': '1', 'T': '21.4', 'H': '35.5'}
+[OK ] LT-01 HB#124 hops=0 snr=11.75 rssi=-24 {'V': '1', 'D': '50.4', 'L': '49.6', 'B': '4.04'}

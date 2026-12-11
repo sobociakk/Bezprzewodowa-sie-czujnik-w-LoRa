@@ -1,0 +1,51 @@
+== 22:55:14 trasy
+LT-01                    ed057c3cb9ce  trasa: bezpośrednia (0 skoków)
+TT-01                    fdf05d519d07  trasa: bezpośrednia (0 skoków)
+RP-01                    941a5c427277  trasa: bezpośrednia (0 skoków)
+== 22:55:17 RP-01 status
+22:55:18 zalogowano do RP-01 jako admin
+22:55:33 RP-01: brak odpowiedzi na status
+== 22:55:49 RP-01 status (powtorka)
+22:56:01 brak odpowiedzi przy logowaniu (próba 1)
+22:56:05 zalogowano do RP-01 jako admin
+22:56:20 RP-01: brak odpowiedzi na status
+== 22:56:22 resetpath LT-01 TT-01
+LT-01: trasa skasowana
+TT-01: trasa skasowana
+== 22:56:24 LT-01 get tx (flood, uczenie trasy)
+22:56:37 brak odpowiedzi przy logowaniu (próba 1)
+22:56:51 [kanał] LT-01: ALARM#626 L=92.6 D=7.4 TH=70
+22:56:51 brak odpowiedzi przy logowaniu (próba 2)
+22:57:05 brak odpowiedzi przy logowaniu (próba 3)
+Logowanie do LT-01 nieudane (brak odpowiedzi)
+== 22:57:09 trasy
+LT-01                    ed057c3cb9ce  trasa: bezpośrednia (0 skoków)
+TT-01                    fdf05d519d07  trasa: bezpośrednia (0 skoków)
+RP-01                    941a5c427277  trasa: bezpośrednia (0 skoków)
+== 23:01:20 RP-01 status (w pokoju)
+23:01:22 zalogowano do RP-01 jako admin
+23:01:23 RP-01: uptime 1317 s, bateria 4.02 V, kolejka 0, szum -101 dBm, ostatni pakiet RSSI -50 dBm / SNR 13.2 dB
+  odebrane 204 (flood 187, direct 17, błędne 0), wysłane 195 (flood 187, direct 8), odrzucone duplikaty flood 0 / direct 0
+  czas nadawania 89 s, czas odbioru 92 s
+== 23:01:57 LT-01 set tx 22
+23:01:59 zalogowano do LT-01 jako admin
+23:01:59 -> LT-01: set tx 22
+23:02:02 [LT-01] OK
+23:02:11 -> LT-01: get tx
+23:02:13 [LT-01] > 22
+== 23:02:28 TT-01 set tx 22
+23:02:29 zalogowano do TT-01 jako admin
+23:02:29 -> TT-01: set tx 22
+23:02:31 [TT-01] OK
+23:02:40 -> TT-01: get tx
+23:02:42 [TT-01] > 22
+== 23:03:00 RP-01 set tx 22
+23:03:01 zalogowano do RP-01 jako admin
+23:03:01 -> RP-01: set tx 22
+23:03:02 [RP-01] OK
+23:03:12 -> RP-01: get tx
+23:03:13 [RP-01] > 22
+== 23:03:28 GW-01 tx 22
+ustawienie 22 dBm: OK
+brak odpowiedzi
+moc bramki: 22 dBm (maks. 22 dBm)

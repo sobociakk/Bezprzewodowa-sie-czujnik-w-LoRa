@@ -1,0 +1,27 @@
+Logging to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\a1_tt_alarm.csv, packet copies to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\a1_tt_alarm_rx.csv. Press Ctrl+C to stop.
+[OK ] TT-01 D#33 hops=0 snr=11.25 rssi=-33 {'T': '22.0', 'H': '42.0', 'P': '988.5'}
+[OK ] LT-01 D#43 hops=0 snr=12.00 rssi=-16 {'D': '61.7', 'L': '38.3', 'B': '3.89'}
+[OK ] LT-01 D#44 hops=0 snr=12.50 rssi=-13 {'D': '60.7', 'L': '39.3', 'B': '3.89'}
+[OK ] TT-01 D#34 hops=0 snr=12.00 rssi=-34 {'T': '22.2', 'H': '52.0', 'P': '988.5'}
+  [DM ] fdf05d519d07: ALARM: high temperature 23.8 C (threshold 23.5 C)
+[OK ] TT-01 ALARM#35 hops=0 snr=12.25 rssi=-36 {'T': '23.8', 'H': '65.0', 'TH': '23.5'}
+[OK ] TT-01 D#36 hops=0 snr=11.25 rssi=-38 {'T': '24.1', 'H': '64.5', 'P': '988.5'}
+[OK ] LT-01 D#45 hops=0 snr=11.25 rssi=-12 {'D': '60.7', 'L': '39.3', 'B': '3.88'}
+[OK ] TT-01 D#37 hops=0 snr=11.50 rssi=-33 {'T': '24.0', 'H': '52.0', 'P': '988.6'}
+[OK ] LT-01 D#46 hops=0 snr=12.25 rssi=-13 {'D': '60.7', 'L': '39.3', 'B': '3.89'}
+[OK ] TT-01 D#38 hops=0 snr=11.00 rssi=-33 {'T': '23.5', 'H': '43.5', 'P': '988.5'}
+[OK ] LT-01 D#47 hops=0 snr=12.75 rssi=-13 {'D': '61.2', 'L': '38.8', 'B': '3.89'}
+[OK ] TT-01 D#39 hops=0 snr=11.00 rssi=-33 {'T': '23.2', 'H': '42.0', 'P': '988.5'}
+[OK ] LT-01 D#48 hops=0 snr=12.25 rssi=-14 {'D': '62.1', 'L': '37.9', 'B': '3.89'}
+[OK ] TT-01 D#40 hops=0 snr=11.25 rssi=-33 {'T': '23.0', 'H': '41.0', 'P': '988.5'}
+[OK ] LT-01 D#49 hops=0 snr=12.00 rssi=-14 {'D': '61.6', 'L': '38.4', 'B': '3.89'}
+[OK ] LT-01 D#50 hops=0 snr=12.00 rssi=-14 {'D': '61.6', 'L': '38.4', 'B': '3.89'}
+[OK ] LT-01 D#51 hops=0 snr=12.50 rssi=-13 {'D': '61.2', 'L': '38.8', 'B': '3.89'}
+[GAP] TT-01 D#42 hops=0 snr=11.00 rssi=-33 {'T': '22.7', 'H': '41.0', 'P': '988.5'}
+[OK ] LT-01 D#52 hops=0 snr=11.75 rssi=-16 {'D': '61.6', 'L': '38.4', 'B': '3.89'}
+[OK ] TT-01 D#43 hops=0 snr=12.00 rssi=-35 {'T': '22.6', 'H': '41.0', 'P': '988.4'}
+[OK ] TT-01 D#44 hops=0 snr=10.75 rssi=-33 {'T': '22.5', 'H': '41.5', 'P': '988.6'}
+[OK ] LT-01 D#53 hops=0 snr=11.25 rssi=-16 {'D': '61.6', 'L': '38.4', 'B': '3.88'}
+[OK ] TT-01 D#45 hops=0 snr=11.00 rssi=-31 {'T': '22.5', 'H': '41.5', 'P': '988.5'}
+[OK ] LT-01 D#54 hops=0 snr=12.75 rssi=-16 {'D': '61.6', 'L': '38.4', 'B': '3.88'}
+[OK ] TT-01 OK#46 hops=0 snr=12.75 rssi=-31 {'T': '22.4'}

@@ -1,0 +1,51 @@
+== 23:50:03 LT-01 clock sync
+23:50:05 zalogowano do LT-01 jako admin
+23:50:05 -> LT-01: clock sync
+23:50:05 [LT-01] ALARM: high liquid level 91% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 74% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 95% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 95% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 87% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 93% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 84% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 79% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 87% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 88% (threshold 70%)
+23:50:05 [LT-01] ALARM: high liquid level 84% (threshold 70%)
+23:50:07 [LT-01] OK - clock set: 22:50 - 9/12/2026 UTC
+23:50:11 -> LT-01: get tx
+23:50:12 [LT-01] > 22
+== 23:50:19 TT-01 clock sync
+23:50:21 zalogowano do TT-01 jako admin
+23:50:21 -> TT-01: clock sync
+23:50:23 [TT-01] OK - clock set: 22:50 - 9/12/2026 UTC
+23:50:27 -> TT-01: get tx
+== 23:50:35 RP-01 clock sync
+23:50:36 zalogowano do RP-01 jako admin
+23:50:36 -> RP-01: clock sync
+23:50:38 [RP-01] OK - clock set: 22:50 - 9/12/2026 UTC
+23:50:42 -> RP-01: get tx
+23:50:43 [RP-01] > 22
+== 23:50:52 LT-01/TT-01 status
+23:50:53 zalogowano do LT-01 jako admin
+23:50:53 -> LT-01: status
+23:51:01 zalogowano do TT-01 jako admin
+23:51:01 -> TT-01: status
+23:51:03 [TT-01] TT-01: STREAM | T_th: 29.0C (hyst -1C) | Int: 15s/60s
+== 23:51:11 powtorki
+23:51:12 zalogowano do LT-01 jako admin
+23:51:12 -> LT-01: status
+23:51:14 [LT-01] LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+23:51:22 -> LT-01: read
+23:51:25 [LT-01] Dist: 81.9 cm | Level: 18.1%
+23:51:38 zalogowano do TT-01 jako admin
+23:51:38 -> TT-01: get tx
+23:51:40 [TT-01] > 22
+== 00:02:18 TT-01 clock sync (po restarcie)
+00:02:20 zalogowano do TT-01 jako admin
+00:02:20 -> TT-01: clock sync
+00:02:21 [TT-01] OK - clock set: 23:02 - 9/12/2026 UTC
+00:02:26 -> TT-01: clock
+00:02:27 [TT-01] 23:02 - 9/12/2026 UTC
+RP-01 multimetr koniec S7: 4.07 V (koniec ogniwa) 08:34:51
+LT-01 multimetr koniec S7: 3.94 V (B18-D18) 08:37:36

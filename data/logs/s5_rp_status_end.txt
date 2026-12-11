@@ -1,0 +1,5 @@
+== 08:37:49 RP-01 status koniec S7
+08:37:50 zalogowano do RP-01 jako admin
+08:37:51 RP-01: uptime 243 s, bateria 3.97 V, kolejka 0, szum -98 dBm, ostatni pakiet RSSI -34 dBm / SNR 12.0 dB
+  odebrane 67 (flood 49, direct 18, błędne 0), wysłane 51 (flood 49, direct 2), odrzucone duplikaty flood 0 / direct 0
+  czas nadawania 23 s, czas odbioru 29 s
