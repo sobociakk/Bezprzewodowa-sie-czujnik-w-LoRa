@@ -1,0 +1,37 @@
+== 22:15:20 LT-01 set tx 2
+22:15:22 zalogowano do LT-01 jako admin
+22:15:22 -> LT-01: set tx 2
+22:15:22 [LT-01] ALARM: high liquid level 83% (threshold 70%)
+22:15:22 [LT-01] ALARM: high liquid level 92% (threshold 70%)
+22:15:22 [LT-01] ALARM: high liquid level 89% (threshold 70%)
+22:15:22 [LT-01] ALARM: high liquid level 94% (threshold 70%)
+22:15:22 [LT-01] ALARM: high liquid level 97% (threshold 70%)
+22:15:22 [kanał] LT-01: ALARM#437 L=97.4 D=2.6 TH=70
+22:15:22 [kanał] LT-01: OK#438 L=43.0
+22:15:24 [LT-01] OK
+22:15:32 -> LT-01: get tx
+22:15:34 [LT-01] > 2
+== 22:15:46 TT-01 set tx 2
+22:15:48 zalogowano do TT-01 jako admin
+22:15:48 -> TT-01: set tx 2
+22:15:50 [TT-01] OK
+22:15:58 -> TT-01: get tx
+22:16:00 [TT-01] > 2
+== 22:18:24 RP-01 set tx 2
+22:18:26 zalogowano do RP-01 jako admin
+22:18:26 -> RP-01: set tx 2
+22:18:27 [RP-01] OK
+22:18:41 -> RP-01: get tx
+22:18:42 [RP-01] > 2
+22:18:48 -> RP-01: clock sync
+22:18:51 [RP-01] OK - clock set: 21:18 - 9/12/2026 UTC
+22:18:58 RP-01: uptime 63 s, bateria 4.01 V, kolejka 0, szum -102 dBm, ostatni pakiet RSSI -12 dBm / SNR 12.0 dB
+  odebrane 13 (flood 8, direct 5, błędne 0), wysłane 13 (flood 8, direct 5), odrzucone duplikaty flood 0 / direct 0
+  czas nadawania 5 s, czas odbioru 5 s
+== 22:19:00 trasy
+LT-01                    ed057c3cb9ce  trasa: bezpośrednia (0 skoków)
+TT-01                    fdf05d519d07  trasa: bezpośrednia (0 skoków)
+RP-01                    941a5c427277  trasa: bezpośrednia (0 skoków)
+== 22:19:04 GW-01 tx 2
+ustawienie 2 dBm: OK
+moc bramki: 2 dBm (maks. 22 dBm)

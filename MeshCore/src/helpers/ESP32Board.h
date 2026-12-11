@@ -71,6 +71,12 @@ public:
   }
 
   void sleep(uint32_t secs) override {
+    lightSleepMs(secs * 1000UL);
+  }
+
+  // Light sleep until a LoRa packet (DIO1) or, if ms > 0, until the timer ends.
+  // The radio stays in RX, so nothing addressed to the node is missed.
+  void lightSleepMs(uint32_t ms) {
     // Skip if not allow to sleep
     if (inhibit_sleep) {
       delay(1); // Give MCU to OTA to run
@@ -78,11 +84,11 @@ public:
     }
 
     // Set GPIO wakeup
-    gpio_num_t wakeupPin = (gpio_num_t)getIRQGpio();    
+    gpio_num_t wakeupPin = (gpio_num_t)getIRQGpio();
 
     // Configure timer wakeup
-    if (secs > 0) {
-      esp_sleep_enable_timer_wakeup(secs * 1000000ULL); // Wake up periodically to do scheduled jobs
+    if (ms > 0) {
+      esp_sleep_enable_timer_wakeup(ms * 1000ULL); // Wake up periodically to do scheduled jobs
     }
 
     // Disable CPU interrupt servicing

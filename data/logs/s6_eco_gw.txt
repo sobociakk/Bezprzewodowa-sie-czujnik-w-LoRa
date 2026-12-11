@@ -1,0 +1,35 @@
+== 20:27:29 LT-01 eco
+20:27:30 zalogowano do LT-01 jako admin
+20:27:30 -> LT-01: set mode eco
+20:27:32 [LT-01] LT-01 mode set to ECO (alert-only + 60s heartbeat)
+20:27:33 [kanał] LT-01: HB#79 V=1 D=184.0 L=0.0 B=4.06
+20:27:41 -> LT-01: set hb 60
+20:27:51 -> LT-01: status
+20:27:51 [LT-01] LT-01 Heartbeat interval set to 60 s (min 15)
+20:27:53 [LT-01] LT-01: ECO | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+== 20:28:07 TT-01 eco
+20:28:09 zalogowano do TT-01 jako admin
+20:28:09 -> TT-01: set mode eco
+20:28:10 [kanał] TT-01: HB#471 V=1 T=21.5 H=35.5
+20:28:11 [TT-01] TT-01 mode set to ECO (alert-only + 300s heartbeat)
+20:28:20 -> TT-01: set hb 60
+20:28:22 [TT-01] TT-01 Heartbeat interval set to 60 s (min 15)
+20:28:30 -> TT-01: status
+20:28:32 [TT-01] TT-01: ECO | T_th: 29.0C (hyst -1C) | Int: 15s/60s
+20:28:38 [kanał] LT-01: HB#80 V=1 D=184.0 L=0.0 B=4.07
+== 21:13:14 LT-01 powrot do STREAM
+21:13:15 zalogowano do LT-01 jako admin
+21:13:15 -> LT-01: set mode stream
+21:13:18 [LT-01] LT-01 mode set to STREAM (broadcast every 15s)
+21:13:26 -> LT-01: set int 15
+21:13:28 [LT-01] LT-01 Stream interval set to 15 s (min 15)
+21:13:43 -> LT-01: status
+21:13:45 [LT-01] LT-01: STREAM | L_th: 70% (hyst -3%) | Tank: 100cm | Int: 15s/60s
+== 21:14:00 TT-01 powrot do STREAM
+21:14:01 zalogowano do TT-01 jako admin
+21:14:01 -> TT-01: set mode stream
+21:14:04 [TT-01] TT-01 mode set to STREAM (broadcast every 15s)
+21:14:13 -> TT-01: set int 15
+21:14:15 [TT-01] TT-01 Stream interval set to 15 s (min 15)
+21:14:29 -> TT-01: status
+21:14:31 [TT-01] TT-01: STREAM | T_th: 29.0C (hyst -1C) | Int: 15s/60s

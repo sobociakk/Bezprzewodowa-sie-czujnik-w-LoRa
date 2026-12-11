@@ -34,7 +34,7 @@
 #define PERM_RECV_ALERTS_HI    (1 << 7)   // high priority alerts
 
 #ifndef FIRMWARE_BUILD_DATE
-  #define FIRMWARE_BUILD_DATE   "14 Aug 2026"
+  #define FIRMWARE_BUILD_DATE   __DATE__ " " __TIME__   // real compile time, so `ver` tells builds apart
 #endif
 
 #ifndef FIRMWARE_VERSION
@@ -52,6 +52,11 @@ public:
   void begin(FILESYSTEM* fs);
   void loop();
   void handleCommand(uint32_t sender_timestamp, char* command, char* reply);
+
+  // Power saving: true while nothing is queued for sending, retried or about to be saved.
+  bool hasPendingWork() const;
+  // Time left to the next scheduled sensor read [ms], 0 if it is due now.
+  uint32_t msUntilNextRead() const;
 
   // CommonCLI callbacks
   const char* getFirmwareVer() override { return FIRMWARE_VERSION; }
@@ -91,6 +96,9 @@ protected:
   float getBarometricPressure(uint8_t channel) { return getTelemValue(channel, LPP_BAROMETRIC_PRESSURE); }
   float getAltitude(uint8_t channel) { return getTelemValue(channel, LPP_ALTITUDE); }
   bool  getGPS(uint8_t channel, float& lat, float& lon, float& alt);
+
+  void readSensorsNow();
+  virtual void onQueryCustomTelemetry(CayenneLPP& telem) {}
 
   // alerts
   enum AlertPriority { LOW_PRI_ALERT, HIGH_PRI_ALERT };
@@ -143,7 +151,7 @@ private:
   TransportKeyStore key_store;
   RegionMap region_map;
   TransportKey default_scope;
-  uint32_t last_read_time;
+  unsigned long next_read_time;
   int matching_peer_indexes[MAX_SEARCH_RESULTS];
   int num_alert_tasks;
   Trigger* alert_tasks[MAX_CONCURRENT_ALERTS];

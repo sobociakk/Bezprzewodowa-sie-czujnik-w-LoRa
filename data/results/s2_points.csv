@@ -1,0 +1,5 @@
+point,start,end,floor,location,floors_between,walls,horizontal_offset_m,notes
+P2,21:28:30,21:33:30,5,korytarz,0,2,6,LT 19/20 RSSI -46.1 SNR 12.1; TT 20/20 RSSI -38.2 SNR 11.6; LT#195 kolizja z TT#576 (21:28:49)
+P4,21:40:40,21:45:40,3,korytarz (pod P2),2,2,6,LT 21/21 RSSI -60.5 SNR 12.0; TT 20/20 RSSI -67.4 SNR 11.3
+P6,21:47:02,21:52:02,1,korytarz (pod P2),4,2,6,LT 20/20 RSSI -74.7 SNR 11.7; TT 20/20 RSSI -83.5 SNR 9.0
+P8,22:00:17,22:10:17,piwnica,korytarz (pod P2),6,2,6,LT 35/41 (85%) RSSI -96.3 SNR 0.0 [-3..2]; TT 3/40 (8%) RSSI -108.3 SNR -12.2 [-13..-11]; TT bez BOOT (powerbank OK); OK#370 E=1 po 60 s bez echa

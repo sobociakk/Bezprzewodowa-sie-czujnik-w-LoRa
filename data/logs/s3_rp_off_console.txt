@@ -1,0 +1,17 @@
+Logging to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s5_rp_off.csv, packet copies to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s5_rp_off_rx.csv. Press Ctrl+C to stop.
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 97% (threshold 70%)
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 91% (threshold 70%)
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 91% (threshold 70%)
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 86% (threshold 70%)
+[OK ] LT-01 D#464 hops=1 snr=0.00 {'D': '13.8', 'L': '86.2', 'B': '4.04'}
+[OK ] TT-01 D#782 hops=0 snr=0.00 {'T': '20.6', 'H': '39.0', 'P': '1002.8'}
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 86% (threshold 70%)
+[OK ] LT-01 OK#465 hops=0 snr=0.00 {'L': '62.0'}
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 71% (threshold 70%)
+[OK ] LT-01 ALARM#466 hops=0 snr=0.00 {'L': '70.7', 'D': '29.3', 'TH': '70'}
+[OK ] LT-01 OK#467 hops=0 snr=0.00 {'L': '42.1'}
+[OK ] LT-01 D#468 hops=1 snr=0.00 {'D': '36.2', 'L': '63.8', 'B': '4.04'}
+[OK ] TT-01 D#783 hops=0 snr=0.00 {'T': '20.7', 'H': '35.5', 'P': '1003.1'}
+[GAP] LT-01 OK#472 hops=0 snr=0.00 {'L': '0.0'}
+[OK ] LT-01 ALARM#473 hops=1 snr=0.00 {'L': '92.9', 'D': '7.1', 'TH': '70'}
+[GAP] TT-01 D#791 hops=1 snr=0.00 {'T': '21.3', 'H': '33.0', 'P': '1004.7'}

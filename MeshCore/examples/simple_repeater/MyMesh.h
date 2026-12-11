@@ -71,7 +71,7 @@ struct NeighbourInfo {
 };
 
 #ifndef FIRMWARE_BUILD_DATE
-  #define FIRMWARE_BUILD_DATE   "14 Aug 2026"
+  #define FIRMWARE_BUILD_DATE   __DATE__ " " __TIME__   // real compile time, so `ver` tells builds apart
 #endif
 
 #ifndef FIRMWARE_VERSION
@@ -133,7 +133,11 @@ class MyMesh : public mesh::Mesh, public CommonCLICallbacks {
 
 protected:
   float getAirtimeBudgetFactor() const override {
+  #ifdef FORCE_AIRTIME_FACTOR
+    return FORCE_AIRTIME_FACTOR;   // regulatory duty cycle limit, not user-configurable
+  #else
     return _prefs.airtime_factor;
+  #endif
   }
 
   bool allowPacketForward(const mesh::Packet* packet) override;

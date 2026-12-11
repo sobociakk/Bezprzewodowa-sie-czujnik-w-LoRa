@@ -8,7 +8,7 @@
 #define FIRMWARE_VER_CODE 13
 
 #ifndef FIRMWARE_BUILD_DATE
-#define FIRMWARE_BUILD_DATE "14 Aug 2026"
+#define FIRMWARE_BUILD_DATE __DATE__   // real compile date; the device-info frame holds only 12 bytes, so no time
 #endif
 
 #ifndef FIRMWARE_VERSION

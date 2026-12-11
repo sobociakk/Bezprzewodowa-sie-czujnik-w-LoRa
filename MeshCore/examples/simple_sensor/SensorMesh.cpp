@@ -96,7 +96,6 @@ static uint8_t getDataSize(uint8_t type) {
       case LPP_TEMPERATURE:
       case LPP_CONCENTRATION:
       case LPP_BAROMETRIC_PRESSURE:
-      case LPP_RELATIVE_HUMIDITY:
       case LPP_ALTITUDE:
       case LPP_VOLTAGE:
       case LPP_CURRENT:
@@ -119,8 +118,9 @@ static uint32_t getMultiplier(uint8_t type) {
         return 100;
       case LPP_TEMPERATURE:
       case LPP_BAROMETRIC_PRESSURE:
-      case LPP_RELATIVE_HUMIDITY:
         return 10;
+      case LPP_RELATIVE_HUMIDITY:
+        return 2;
     }
     return 1;
 }
@@ -180,6 +180,7 @@ uint8_t SensorMesh::handleRequest(uint8_t perms, uint32_t sender_timestamp, uint
     telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
     // query other sensors -- target specific
     sensors.querySensors(0xFF & perm_mask, telemetry);  // allow all telemetry permissions for admin or guest
+    onQueryCustomTelemetry(telemetry);
     // TODO: let requester know permissions they have:  telemetry.addPresence(TELEM_CHANNEL_SELF, perms);
 
     uint8_t tlen = telemetry.getSize();
@@ -252,13 +253,19 @@ void SensorMesh::sendAlert(const ClientInfo* c, Trigger* t) {
   data[4] = (TXT_TYPE_PLAIN << 2) | t->attempt;  // attempt and flags
   memcpy(&data[5], t->text, text_len);
 
+  // The last of the four attempts goes by flood, as the companion app does after failed retries.
+  // If the learned route died (repeater switched off or moved), every direct attempt is lost;
+  // a flood finds any route that works, and the recipient answers with the new path
+  // (onPeerPathRecv), so later messages go direct again. A low priority alert makes one attempt only.
+  bool flood_retry = (t->attempt == 3) && (t->pri != LOW_PRI_ALERT);
+
   // calc expected ACK reply
   mesh::Utils::sha256((uint8_t *)&t->expected_acks[t->attempt], 4, data, 5 + text_len, self_id.pub_key, PUB_KEY_SIZE);
   t->attempt++;
 
   auto pkt = createDatagram(PAYLOAD_TYPE_TXT_MSG, c->id, c->shared_secret, data, 5 + text_len);
   if (pkt) {
-    if (c->out_path_len != OUT_PATH_UNKNOWN) {  // we have an out_path, so send DIRECT
+    if (c->out_path_len != OUT_PATH_UNKNOWN && !flood_retry) {  // we have an out_path, so send DIRECT
       sendDirect(pkt, c->out_path, c->out_path_len);
     } else {
       unsigned long delay_millis = 0;
@@ -297,8 +304,22 @@ void SensorMesh::alertIf(bool condition, Trigger& t, AlertPriority pri, const ch
   }
 }
 
+void SensorMesh::readSensorsNow() {
+  telemetry.reset();
+  telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
+  // query other sensors -- target specific
+  sensors.querySensors(0xFF, telemetry);  // allow all telemetry permissions
+  onQueryCustomTelemetry(telemetry);
+
+  onSensorDataRead();
+}
+
 float SensorMesh::getAirtimeBudgetFactor() const {
+#ifdef FORCE_AIRTIME_FACTOR
+  return FORCE_AIRTIME_FACTOR;   // regulatory duty cycle limit, not user-configurable
+#else
   return _prefs.airtime_factor;
+#endif
 }
 
 bool SensorMesh::allowPacketForward(const mesh::Packet* packet) {
@@ -705,7 +726,7 @@ SensorMesh::SensorMesh(mesh::MainBoard& board, mesh::Radio& radio, mesh::Millise
 {
   next_local_advert = next_flood_advert = 0;
   dirty_contacts_expiry = 0;
-  last_read_time = 0;
+  next_read_time = 0;
   num_alert_tasks = 0;
   set_radio_at = revert_radio_at = 0;
 
@@ -745,6 +766,9 @@ void SensorMesh::begin(FILESYSTEM* fs) {
   _fs = fs;
   // load persisted prefs
   _cli.loadPrefs(_fs);
+#ifdef FORCE_ADVERT_NAME
+  StrHelper::strncpy(_prefs.node_name, ADVERT_NAME, sizeof(_prefs.node_name));   // frames are keyed by node name
+#endif
 
   acl.load(_fs, self_id);
   region_map.load(_fs);
@@ -896,6 +920,16 @@ bool  SensorMesh::getGPS(uint8_t channel, float& lat, float& lon, float& alt) {
   return false;
 }
 
+bool SensorMesh::hasPendingWork() const {
+  return _mgr->getOutboundTotal() > 0 || num_alert_tasks > 0 || dirty_contacts_expiry
+      || set_radio_at || revert_radio_at;
+}
+
+uint32_t SensorMesh::msUntilNextRead() const {
+  long left = (long)(next_read_time - _ms->getMillis());
+  return left > 0 ? (uint32_t)left : 0;
+}
+
 void SensorMesh::loop() {
   mesh::Mesh::loop();
 
@@ -925,16 +959,10 @@ void SensorMesh::loop() {
     MESH_DEBUG_PRINTLN("Radio params restored");
   }
 
-  uint32_t curr = getRTCClock()->getCurrentTime();
-  if (curr >= last_read_time + SENSOR_READ_INTERVAL_SECS) {
-    telemetry.reset();
-    telemetry.addVoltage(TELEM_CHANNEL_SELF, (float)board.getBattMilliVolts() / 1000.0f);
-    // query other sensors -- target specific
-    sensors.querySensors(0xFF, telemetry);  // allow all telemetry permissions
-
-    onSensorDataRead();
-
-    last_read_time = curr;
+  // millis-based: syncing the RTC backwards must not stop the measurements
+  if (millisHasNowPassed(next_read_time)) {
+    readSensorsNow();
+    next_read_time = futureMillis(SENSOR_READ_INTERVAL_SECS * 1000UL);
   }
 
   // check the alert send queue

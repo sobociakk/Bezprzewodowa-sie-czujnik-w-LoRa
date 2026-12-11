@@ -1,2 +1,19 @@
 .pio/
 .vscode/
+__pycache__/
+
+# local working notes and tools
+notes/
+scripts/*
+!scripts/collector.py
+
+# raw oscilloscope samples (~250 MB); the PNG plots are tracked
+data/current/**/*.csv
+
+# kept local: thesis sources, references, backups, third-party CAD, Fusion scripts
+/thesis_id55633/
+/references/
+node_case/archiwum/
+node_case/cad_components/
+node_case/zlozenie/
+node_case/fusion/

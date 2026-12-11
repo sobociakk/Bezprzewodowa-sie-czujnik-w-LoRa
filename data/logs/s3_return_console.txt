@@ -1,0 +1,19 @@
+Logging to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s9_powrot.csv, packet copies to C:\Projects\PDI\Bezprzewodowa-siec-czujnikow-LoRa\data\logs\s9_powrot_rx.csv. Press Ctrl+C to stop.
+[OK ] LT-01 D#654 hops=1 snr=0.00 {'D': '184.7', 'L': '0.0', 'B': '4.03'}
+[OK ] TT-01 D#955 hops=0 snr=0.00 {'T': '20.2', 'H': '38.5', 'P': '1002.6'}
+[OK ] LT-01 D#655 hops=0 snr=11.50 rssi=-25 {'D': '184.3', 'L': '0.0', 'B': '4.04'}
+[OK ] TT-01 D#956 hops=0 snr=12.25 rssi=-32 {'T': '20.2', 'H': '39.0', 'P': '1002.6'}
+[OK ] LT-01 D#656 hops=0 snr=11.50 rssi=-24 {'D': '184.6', 'L': '0.0', 'B': '4.03'}
+[OK ] TT-01 D#957 hops=0 snr=11.00 rssi=-33 {'T': '20.2', 'H': '39.0', 'P': '1002.6'}
+[OK ] TT-01 D#958 hops=0 snr=11.25 rssi=-24 {'T': '20.2', 'H': '41.0', 'P': '1002.7'}
+[OK ] LT-01 D#657 hops=0 snr=12.75 rssi=-28 {'D': '184.7', 'L': '0.0', 'B': '4.03'}
+[OK ] LT-01 D#658 hops=0 snr=11.75 rssi=-24 {'D': '184.6', 'L': '0.0', 'B': '4.03'}
+[OK ] TT-01 D#959 hops=0 snr=12.25 rssi=-30 {'T': '20.2', 'H': '40.5', 'P': '1002.6'}
+[OK ] LT-01 D#659 hops=0 snr=11.25 rssi=-27 {'D': '184.6', 'L': '0.0', 'B': '4.03'}
+[OK ] TT-01 D#960 hops=0 snr=11.75 rssi=-28 {'T': '20.2', 'H': '40.5', 'P': '1002.6'}
+  [DM ] ed057c3cb9ce: ALARM: high liquid level 91% (threshold 70%)
+[OK ] LT-01 ALARM#660 hops=0 snr=13.25 rssi=-27 {'L': '90.9', 'D': '9.1', 'TH': '70'}
+[OK ] LT-01 D#661 hops=0 snr=12.00 rssi=-27 {'D': '9.1', 'L': '90.9', 'B': '4.03'}
+[OK ] TT-01 D#961 hops=0 snr=11.75 rssi=-31 {'T': '20.2', 'H': '41.0', 'P': '1002.6'}
+[OK ] LT-01 D#662 hops=0 snr=11.50 rssi=-32 {'D': '8.7', 'L': '91.3', 'B': '4.03'}
+[OK ] TT-01 D#962 hops=0 snr=12.25 rssi=-31 {'T': '20.2', 'H': '41.0', 'P': '1002.6'}

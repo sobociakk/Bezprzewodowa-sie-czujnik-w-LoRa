@@ -1,0 +1,5 @@
+== 00:02:38 RP-01 status start S7 (restart loggera)
+00:02:39 zalogowano do RP-01 jako admin
+00:02:41 RP-01: uptime 1169 s, bateria 4.01 V, kolejka 0, szum -100 dBm, ostatni pakiet RSSI -34 dBm / SNR 12.8 dB
+  odebrane 225 (flood 161, direct 64, błędne 1), wysłane 168 (flood 161, direct 7), odrzucone duplikaty flood 0 / direct 3
+  czas nadawania 74 s, czas odbioru 97 s
