@@ -12,6 +12,7 @@ data/current/**/*.csv
 
 # kept local: thesis sources, references, backups, third-party CAD, Fusion scripts
 /thesis_id55633/
+/thesis_form/
 /references/
 node_case/archiwum/
 node_case/cad_components/
