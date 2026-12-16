@@ -124,6 +124,82 @@ Program zapisuje ramki do pliku CSV i wypisuje współczynnik dostarczenia pakie
 
 Klucz kanału `Sensors` jest zapisany w kodzie, więc zna go każdy, kto ma dostęp do repozytorium. We własnej sieci należy go zmienić na losowy w dwóch plikach, w obu na ten sam: `MeshCore/examples/simple_sensor/main.cpp` (`private_sensors_psk`, zapis szesnastkowy) i `MeshCore/examples/companion_radio/MyMesh.cpp` (`SENSORS_PRIVATE_PSK`, ten sam klucz w Base64).
 
+## Obsługa węzłów
+
+### Ramki na kanale `Sensors`
+
+Czujniki wysyłają ramki tekstowe w postaci `<nazwa>: <typ>#<numer> <klucz>=<wartość> ...`, np.:
+
+```text
+TT-01: D#57 T=23.4 H=48.1 P=1012.6
+LT-01: ALARM#130 L=91.2 D=8.8 TH=90
+LT-01: OK#131 L=86.9
+TT-01: BOOT#0 V=1 RST=PWR R=a3f2
+```
+
+| Typ | Znaczenie |
+| --- | --- |
+| `BOOT` | uruchomienie węzła; `RST` to przyczyna restartu (`PWR`, `BRN`, `EXT`, `SW`, `WDT`, `PANIC`, `LOCKUP`) |
+| `D` | pomiar, w trybie STREAM co ustawiony interwał |
+| `HB` | sygnał życia w trybie ECO |
+| `ALARM` | przekroczenie progu, przypomnienie co 5 min |
+| `OK` | koniec alarmu; z `E=1` oznacza brak odczytu z czujnika |
+
+Klucze: `T` temperatura [°C], `H` wilgotność [%], `P` ciśnienie [hPa], `D` odległość [cm], `L` poziom [%], `B` napięcie ogniwa [V], `TH` próg alarmu, `E=1` brak odczytu, `TEST=1` alarm testowy. Numer ramki rośnie o 1 i zeruje się po restarcie, więc przeskok numeru oznacza zgubioną ramkę.
+
+### Tryby pracy czujników
+
+| | STREAM | ECO (domyślny) |
+| --- | --- | --- |
+| Ramka okresowa | `D`, domyślnie co 60 s (15–3600 s) | `HB`, domyślnie co 300 s (15–86 400 s) |
+| W trakcie alarmu | ramki `D` wysyłane dalej | ramki `HB` wstrzymane, zastępuje je przypomnienie `ALARM` |
+| Zastosowanie | rejestracja pomiarów | zgłaszanie zdarzeń przy małym ruchu w sieci |
+
+Czujniki są odczytywane co 2 s w obu trybach, więc alarmy działają tak samo.
+
+### Polecenia na kanale
+
+Na kanale `Sensors` działają tylko polecenia odczytu. Można podać adresata, np. `LT-01 read`; bez adresata odpowiadają wszystkie czujniki.
+
+| Polecenie | Działanie |
+| --- | --- |
+| `read` | bieżący pomiar |
+| `status` | tryb, próg, interwały |
+| `help` | lista poleceń |
+| sama nazwa węzła | czy węzeł działa i w jakim jest trybie |
+
+### Polecenia czujników po zalogowaniu
+
+Ustawienia zmienia się po zalogowaniu do czujnika hasłem administratora (Remote Management w aplikacji) albo w konsoli USB (`pio device monitor -b 115200`). Zmiany zapisują się w pamięci węzła.
+
+| Polecenie | Działanie | Zakres |
+| --- | --- | --- |
+| `set mode eco` / `set mode stream` | tryb pracy | |
+| `set int <s>` | interwał ramek `D` w trybie STREAM | 15–3600 s |
+| `set hb <s>` | interwał ramek `HB` w trybie ECO | 15–86 400 s |
+| `set thresh temp <°C>` | próg temperatury (TT-01, domyślnie 29 °C) | −40–85 °C |
+| `set tank <cm>` | odległość czujnika od dna pustego zbiornika (LT-01, domyślnie 100 cm) | 5–400 cm |
+| `set thresh level <%>` | próg poziomu (LT-01, domyślnie 90 %) | 5–100 % |
+| `set thresh dist <cm>` | próg poziomu podany jako odległość od czujnika (LT-01) | |
+| `alert` | alarm testowy | |
+| `publish` | natychmiastowe wysłanie ramki `D` | |
+| `clear` | skasowanie stanu alarmów | |
+| `clock sync` | ustawienie zegara węzła według telefonu | |
+| `ver`, `reboot`, `poweroff` | wersja, restart, wyłączenie (włączenie przyciskiem RESET) | |
+
+Alarm włącza się po przekroczeniu progu i wyłącza dopiero po spadku poniżej progu pomniejszonego o histerezę: 1 °C dla temperatury, 3 punkty procentowe dla poziomu. Węzły z ogniwem wysyłają też powiadomienia `Battery is low` (poniżej 3,6 V) i `Battery is critical!` (poniżej 3,4 V).
+
+### Repeater i bramka
+
+Repeater i bramka przyjmują standardowe polecenia MeshCore ([lista](MeshCore/docs/cli_commands.md)). Repeater po zalogowaniu w aplikacji pokazuje statystyki: czas nadawania, liczbę pakietów i poziom szumu. Polecenie `powersaving on` włącza w nim tryb oszczędzania energii, w którym pracował w badaniach.
+
+### Warto wiedzieć
+
+- Węzły nie mają zegara podtrzymywanego baterią. Po każdym restarcie trzeba wysłać `clock sync`; dopóki zegar bramki jest opóźniony względem węzła, logowanie do niego jest odrzucane bez komunikatu.
+- Hasło zapisane w pamięci węzła ma pierwszeństwo przed hasłem z `platformio.local.ini`. Zmienia się je poleceniem `password <nowe hasło>`.
+- Polecenie wysłane w chwili, gdy czujnik nadaje, może nie dotrzeć. Zmianę ustawień warto potwierdzić poleceniem `status`.
+- Wiadomości z bramki odbiera jeden odbiorca: telefon albo program `collector.py`. Wiadomość pobrana przez program nie pojawi się w aplikacji.
+
 ## Wersje
 
 - `v1.2-tests` – oprogramowanie użyte w badaniach opisanych w pracy.
